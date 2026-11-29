@@ -1,6 +1,6 @@
 # Chuẩn quan sát B16 (log JSON, CI kiểm log, OpenTelemetry Java agent tắt) trên main mới nhất
 
-PR này **làm lại** PR #17 trên `main` `85b5033` (28/11/2026). Nhánh `rca/quan-sat-log` được dựng lại từ main và đẩy đè; nội dung cũ `bb84d64` được giữ theo bảng giữ/bỏ bên dưới. Chỉ một PR.
+PR này **làm lại** PR #17 trên `main` `befe155` (29/11/2026). Nhánh `rca/quan-sat-log` được dựng lại từ main và đẩy đè; nội dung cũ `bb84d64` được giữ theo bảng giữ/bỏ bên dưới. Chỉ một PR.
 
 ## Thay đổi khi chạy thật (máy 84)
 
@@ -23,7 +23,7 @@ PR này **làm lại** PR #17 trên `main` `85b5033` (28/11/2026). Nhánh `rca/q
 | Sửa khi áp | 17 | 7 Dockerfile (dựng trên Dockerfile main, chèn agent), 7 entrypoint, 2 file CI (B16 theo danh sách), README quan sát (viết lại theo K8s) |
 | Bỏ | 14 | `deploy/app/*` (Compose dự phòng), tracing Keycloak, chẩn đoán Postgres, `.env.example`/`.gitignore` gốc |
 
-Gỡ 13 xung đột của PR cũ với main `f178870` theo code main, rồi rebase lên `6b77144`: thêm 2 xung đột ở `deploy/k8s/{event,ticket}-service/configmap.yaml` (giữ dòng `SPRING_APPLICATION_JSON` của main, chỉ thêm khối `OTEL_*`); rebase lên `4d57225`: 1 xung đột ở `services/payment-service/.env.example` (giữ khối replica của main và khối `OTEL_*`); rebase lên `f0a5d30` (main tạm một Pod, đổi script CD): không xung đột; rebase lên `85b5033` (Payment định tuyến PostgreSQL theo transaction read-only, bỏ cờ reader): 1 xung đột ở `services/payment-service/.env.example` (giữ phần của main, thêm khối `OTEL_*`). Ba file Java: `OrderServiceImpl` (giữ `orderViewAssembler`), `PromotionServiceImpl` (bỏ import `OrderMapper` main đã thay), `RefundServiceImpl` (main bỏ đường VNPay refund; telemetry `refund-result` chuyển vào `sendRefund`).
+Gỡ 13 xung đột của PR cũ với main `f178870` theo code main, rồi rebase lên `6b77144`: thêm 2 xung đột ở `deploy/k8s/{event,ticket}-service/configmap.yaml` (giữ dòng `SPRING_APPLICATION_JSON` của main, chỉ thêm khối `OTEL_*`); rebase lên `4d57225`: 1 xung đột ở `services/payment-service/.env.example` (giữ khối replica của main và khối `OTEL_*`); rebase lên `f0a5d30` (main tạm một Pod, đổi script CD): không xung đột; rebase lên `85b5033` (Payment định tuyến PostgreSQL theo transaction read-only, bỏ cờ reader): 1 xung đột ở `services/payment-service/.env.example` (giữ phần của main, thêm khối `OTEL_*`); rebase lên `88c6893` (Event định tuyến PostgreSQL theo transaction read-only): không xung đột; rebase lên `befe155` (Booking, Ticket định tuyến theo transaction): không xung đột, hai commit chỉ đổi ngữ cảnh (`_maven-verify.yml` giữ bước verify mới của main, bước B16 của PR đứng sau; `.env.example` Ticket). Ba file Java: `OrderServiceImpl` (giữ `orderViewAssembler`), `PromotionServiceImpl` (bỏ import `OrderMapper` main đã thay), `RefundServiceImpl` (main bỏ đường VNPay refund; telemetry `refund-result` chuyển vào `sendRefund`).
 
 Thêm: `deploy/k8s/<svc>/configmap.yaml` có khối biến chỉ agent đọc (đích `http://otel-collector:4318` — Collector trong cụm, **chưa có**), `deploy/observability/b16-services.txt`, agent cho `assistant-service` (không log B16), sửa hook `rca-test` của Booking để test slice chạy được với `-P rca-test`.
 
@@ -41,9 +41,16 @@ Thêm: `deploy/k8s/<svc>/configmap.yaml` có khối biến chỉ agent đọc (�
 - Discovery có `ENVIRONMENT=production`, `HOST_ID`, `OTEL_AGENT_ENABLED="false"`. ConfigMap bỏ khóa MDC trace/span tùy chỉnh của agent; Event không ghi span của bên gọi thành span hiện tại.
 - `BookingPersistenceIT` trỏ vào đúng hàm nhận tin; `-P integration` 173 test đạt.
 - Sau rebase lên `4d57225` (main đổi Payment): Payment `verify` 153 + 57 test, 0 lỗi, B16 đạt; manifest 8 service; bộ kiểm K8s chạy lại.
+- Sau rebase lên `88c6893` (main đổi Event): Event `verify` 183 test, `-P rca-test` 191 test, 0 lỗi, B16 đạt; bộ kiểm K8s 4/4.
+- Sau rebase lên `befe155` (main đổi Booking, Ticket): Booking `-P integration verify` (như CI), `-P rca-test` 473 test; Ticket `verify` 238 test; 0 lỗi; B16 đạt cả hai; bộ kiểm K8s 4/4.
 - Lượt sau (REVIEW-6): kênh RabbitMQ đóng khi ACK/NACK ở Payment ghi `UNKNOWN`, không ghi `RETRY`; tạo đơn ghi dòng `order.correlation-linked` nối correlation tạm với orderId (B16 §3); outbox Payment/Ticket không dời lịch được (worker khác đã nhận) ghi `UNKNOWN/LEASE_CHANGED`.
 - Lượt sau (REVIEW-8): listener Payment chọn kết cục theo bước đã làm trên kênh (lệnh ACK/NACK ném lỗi, kể cả lỗi của proxy Spring khi kênh đóng, ghi `UNKNOWN`; chỉ NACK giao lại thành công mới ghi `RETRY`); log outbox Payment có `correlationId`.
 - Lượt sau (REVIEW-10): listener Ticket và consumer định danh của User ghi `UNKNOWN/BROKER_COMMAND_FAILED` khi chính lệnh ACK/NACK/reject lỗi; User ghi quyết định sau khi lệnh trả về.
+
+## Sửa sau triển khai thử (29/11, chỉ profile `rca-test`)
+
+- Hook `pool.hold` của Booking, Event không giữ được kết nối thật trên main mới: DataSource chính là `LazyConnectionDataSourceProxy` (Event từ PR #61, Booking từ `d28a90b`), `getConnection()` không mở kết nối vật lý khi chưa có câu lệnh. Hook nay bóc proxy và router, giữ kết nối của pool ghi (đích mặc định), audit có lại số liệu pool. Test mới dựng DataSource cùng dạng (proxy lười trên router) và kiểm số kết nối vật lý; test này hỏng trên code trước khi sửa. Code chạy trong image thường không đổi (hook chỉ có trong `-P rca-test`).
+- Chưa qua lượt phản biện Codex.
 
 ## Bật agent sau này (không thuộc PR này)
 
@@ -51,19 +58,22 @@ Chỉ thêm: Collector 1 pod (`deploy/k8s/otel-collector/`, lọc dữ liệu nh
 
 ## Hoàn tác
 
-**Điều kiện trước merge:** nếu Booking, Event hoặc Ticket đang bật đọc replica, CD từ chối image mới khi thiếu bản writer-only cùng image; nhóm chuyển về writer-only trên bản đang chạy trước khi merge. Điều kiện số Pod của bản nền khác nhau theo service (`deploy-k8s-service.sh` tại đầu PR):
+> **Chưa soát lại theo main `befe155`:** PR #62/#63 đổi CD của Booking, Ticket (khóa `PG_*`, `RETIRED_BOOKING_DB_KEYS`, `RETIRED_TICKET_DB_KEYS`, `BOOKING_DATABASE_REBUILD_REQUIRED`, …). Hai dòng Booking, Ticket dưới đây viết theo CD tại `88c6893`; soát lại với `deploy-k8s-service.sh` tại đầu PR trước khi merge.
+
+**Điều kiện trước merge:** nếu Booking hoặc Ticket đang bật đọc replica, CD từ chối image mới khi thiếu bản writer-only cùng image; nhóm chuyển về writer-only trên bản đang chạy trước khi merge. Điều kiện số Pod của bản nền khác nhau theo service (`deploy-k8s-service.sh` tại đầu PR):
 
 - **Booking:** bản nền cho reader phải là bản 2 Pod (HPA 2/2); bản một Pod chỉ là writer-only tạm.
-- **Event, Ticket:** bản writer đòi HPA 1/1, cùng cấu hình và cùng image với bản đích.
+- **Ticket:** bản writer đòi HPA 1/1, cùng cấu hình và cùng image với bản đích.
+- **Event** (từ main `88c6893`): như Payment, không còn cờ reader và `writer-baseline`; đọc replica theo transaction read-only qua `PG_RO_HOST`. CD từ chối Secret còn khóa cũ (`RETIRED_EVENT_DB_KEYS`) hoặc thiếu `PG_*` (`MISSING_SECRET_KEYS EVENT_DATABASE`).
 - **Payment** (từ main `85b5033`): không còn cờ reader và `writer-baseline`; đọc replica theo transaction read-only qua `PG_RO_HOST`. CD từ chối Secret còn khóa cũ (`RETIRED_PAYMENT_DB_KEYS`). Payment không cần lịch writer-only khi merge PR này.
 
-Người giữ cấu hình xác nhận cả trạng thái reader **đang chạy** lẫn **định phát** của ba service này; `writer-baseline` có thể còn sau khi đã tắt reader.
+Người giữ cấu hình xác nhận cả trạng thái reader **đang chạy** lẫn **định phát** của Booking, Ticket; `writer-baseline` có thể còn sau khi đã tắt reader.
 
 **Đích hoàn tác.** CD `rollback` đọc file `previous` **ghi sau lần phát PR này**, không phải file `previous` đọc trước merge.
 
 - Trước merge: ghi `current` (gọi là C0) của từng service.
 - Sau lần phát, `previous` là:
-  - `writer-baseline` của revision mới, nếu CD ghi file này (Booking, Event, Ticket khi đang hoặc vừa dùng reader);
+  - `writer-baseline` của revision mới, nếu CD ghi file này (Booking, Ticket khi đang hoặc vừa dùng reader);
   - Discovery: `compatible-previous`, nếu lần phát hoàn tất migration;
   - còn lại: C0.
 - Phát lỗi giữa chừng, CD **thử** khôi phục; kết quả tùy trường hợp:
