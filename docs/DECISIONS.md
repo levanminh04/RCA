@@ -796,3 +796,14 @@ Nguồn: `results/T-070/cho-duyet-2026-11-23-chieu.md`, `results/T-070/bao-cao-s
   4. **T-073:** sửa câu WHY-111 theo `results/T-073/dap-cx21/dinh-chinh-e5-3.md` §4; chỉ 13 file `m1/` (và manifest) của ca `7577dd5b` vào git, 45 file hiển thị giữ trên đĩa; hai giới hạn H5 (không kích hoạt cho thành phần sinh t̂ ở chế độ (b); tên cổng 8761 `discovery-server` vs `config-discovery`) chuyển thành câu hỏi mở của W6.
   5. Ghi khối này.
   6. Commit + push `docs/READING-GUIDE.md` và hồ sơ đêm 23→24/11.
+
+## T-076: dựng bản demo trên exp-app (29/11/2026)
+
+Nguồn: LOG T-076 (29/11); `results/T-076/exp-app/ban-ghim-demo.md`.
+
+- **"chưa pull request nhưng chạy bản ở branch đang pull vẫn được"**: bước 9 dựng từ đầu nhánh PR #17 (rebase lên main mới nhất), không chờ commit merge; lệch SPEC bản 6 bước 9.
+- **"Duyệt cách A"**: Event, Payment (sau mở rộng cả Ticket, Booking) phủ `jdbc-url` hai pool vào Postgres đơn của exp-app, không SSL, `targetServerType=any`; lệch production, ghi ở bản ghim.
+- **"Duyệt migration"**, **"Duyệt cấp quyền"**: áp 3 migration của nhóm; cấp `USAGE` + `SELECT` cho `event_admin`, `payment_admin` như test của nhóm.
+- **"Duyệt, chọn H1"**: hook `pool.hold` giữ pool ghi; ca `POOL-EVENT` trên bản hai pool so với nền của chính bản đó.
+- **"Rebase lên befe155"**: bản demo `401a177` trên `befe155`.
+- **"Duyệt như đề xuất"** (REVIEW-17), **"Giữ như đã quyết"**: diễn tập/demo trực tuyến, nếu `stage` lỗi rồi `stage-lai` thành công và tuyến chạy hết, chấm theo tiêu chí E5 đã khóa (`khai-truoc-e5.json#/tieu_chi/ket_qua_chuc_nang/loi_xu_ly`: bước lỗi là trượt), ghi riêng kết quả phục hồi, không lặp lượt; chỉ lặp khi hạ tầng làm lượt không thực hiện được.

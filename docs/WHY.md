@@ -1570,3 +1570,36 @@ Chọn chạy lại toàn bộ dưới v2 vì vân tay job gồm mọi pin code 
 *Minh duyệt chữ ngày 23/11/2026 ("Approve WHY-111"). Nguồn nháp: `results/T-073/dap-cx21/nhap-why-nguong-phu.md` (sha256 `91fb63f2…`), ghi bởi điều phối T-070.*
 *Sửa 23/11/2026 (Minh duyệt "Approve update"): điều kiện (d) thay theo nháp T-073 đã cập nhật sau Q1 (16 nguồn `live-*` kiểm tay, đủ phủ; `results/T-073/dap-cx21/dinh-chinh-e5-2.md`).*
 *Sửa 24/11/2026 (Minh "Duyệt cả 6", mục 4): câu về ngưỡng trace 30 s thay theo `results/T-073/dap-cx21/dinh-chinh-e5-3.md` §4.*
+
+## WHY-112. T-076 Cách A: bản demo trên exp-app nối hai pool DB vào một PostgreSQL, không SSL — phần lõi Minh duyệt 29/11/2026 trước build; ba phần bổ sung chọn sau khi có kết quả; mục WHY ghi **sau** bước 9 (theo REVIEW-11, sửa theo REVIEW-12)
+
+**Thời điểm và trình tự (29/11/2026).** Bốn phần được chọn ở bốn lúc khác nhau; chỉ phần (1) có trước phép thử đầu tiên.
+1. **Lõi, trước build đầu:** phát hiện ở bước 8 (chỉ đọc exp-app); Minh "Duyệt cách A". Event, Payment phủ `jdbc-url` hai pool vào PostgreSQL duy nhất, `sslmode=disable`, `targetServerType=any`; Event giữ đường qua `rca-toxiproxy` (15433). Lab `f7f9a0b`. Phần này **không đổi** sau các kết quả.
+2. **Cấp quyền đọc, sau lỗi:** sau triển khai bản `t076`, đọc công khai Event trả 503 (LOG 01:17Z): pool đọc không `SET ROLE` mà `event_admin`, `payment_admin` là NOINHERIT. Minh "Duyệt cấp quyền" (01:19Z): `GRANT USAGE` + `SELECT` như test của nhóm. Chọn **sau** khi thấy lỗi.
+3. **Host `localhost` cho pool đọc, sau quan sát:** metric pool của hai pool trùng `pool_name` (LOG 01:42Z). Minh duyệt cùng H1 (WHY-113); lab `eca2064` đổi host pool đọc từ `127.0.0.1` sang `localhost` (`git diff f7f9a0b eca2064 -- test-environment/overrides/`). Chọn **sau** khi thấy kết quả.
+4. **Mở rộng cho Ticket, Booking:** main lên `befe155` (PR #62/#63) đưa hai service này sang hai pool; Minh duyệt rebase kèm mở rộng cách A (lab `eca2064`). Áp cùng mẫu (1) và (3).
+
+**Chọn gì (trạng thái cuối, lab `eca2064`).** Lab phủ `SPRING_APPLICATION_JSON` (file `test-environment/overrides/<svc>.yml`) cho Event, Payment, Ticket, Booking: `jdbc-url` của pool ghi và pool đọc trỏ vào PostgreSQL duy nhất của exp-app, `sslmode=disable`, `targetServerType=any`; pool đọc dùng host `localhost`. Có thêm quyền đọc trực tiếp cho `event_admin`, `payment_admin`.
+
+**Vì sao.** Code main (PR #60–#63) ghi cứng cổng 5432, `sslmode=require` và pool đọc `targetServerType=secondary`. Exp-app chỉ có một PostgreSQL, `ssl = off`, `pg_is_in_recovery = f`, 0 bản sao (đọc 29/11). Không phủ thì pool ghi không nối được (SSL) và pool đọc không có máy đích. Đặt riêng biến `PG_*` không đủ vì SSL, đích và cổng nằm trong `application.yaml`. Test của nhóm (`EventFlowTests`) phủ đúng hai thuộc tính này.
+
+**Phương án đã xét.**
+- (1) Bật SSL và dựng bản sao PostgreSQL trên exp-app: gần production hơn; tốn RAM (máy ~12 GB, đang chạy 14 container), thêm hạ tầng chưa kiểm, không cần cho mục tiêu demo.
+- (2) Giữ Event, Payment ở bản cũ: lệch phiên bản giữa các service, mất log B16 bản mới của hai service; Minh muốn bản mới nhất.
+- (3) Chỉ đặt `PG_*`: không chạy (lý do trên); Event còn bỏ qua toxiproxy.
+
+**Hệ quả và giới hạn.** Truy vấn đọc trên exp-app vào DB chính, không SSL: không suy ra độ trễ, độ trễ bản sao hay lỗi của pool đọc trên production. Định tuyến theo transaction read-only của code giữ nguyên. Metric pool có chuỗi riêng cho pool đọc (đã thấy ở Event, Booking, Ticket) chỉ từ phần (3). Lượt `t076-tin-hieu-001` chạy với (1)+(2) (pool đọc còn trùng tên); lượt `t076-tin-hieu-002` chạy với đủ (1)–(4). Kết luận phụ thuộc: bản ghim demo C5 (`results/T-076/exp-app/ban-ghim-demo.md`), mọi số đo trên bản `t076b`.
+
+## WHY-113. T-076 H1: hook `pool.hold` giữ kết nối của pool ghi (đích mặc định của router) — Minh duyệt 29/11/2026; mục WHY ghi **sau** khi đã kiểm trên máy (theo REVIEW-11)
+
+**Thời điểm.** Thử hook trên bản `t076` (01:40Z 29/11) cho thấy `pool.hold` không giữ kết nối thật; Minh chọn H1 sau khi xem hai phương án; sửa ở commit FlashTicket `401a177` (profile `rca-test`); kiểm lại trên bản `t076b` 02:45Z. Mục này viết sau lần kiểm đó.
+
+**Chọn gì.** `RcaFaults` bóc `LazyConnectionDataSourceProxy` và `AbstractRoutingDataSource`, giữ kết nối vật lý của đích mặc định (pool ghi) của Event và Booking.
+
+**Vì sao.** Từ main mới, DataSource chính của Event (PR #61) và Booking là proxy lười; `getConnection()` không mở kết nối vật lý khi chưa có câu lệnh, nên hook cũ không giữ được gì (đo: `used` 0 khi giữ 5). Đích mặc định của router là pool ghi ở cả hai service; giữ đúng pool này gần nghĩa "pool chính của service" của các ca `POOL-EVENT` trước đây nhất mà không cần thêm cấu hình.
+
+**Phương án đã xét.**
+- (H2) Giữ cả pool ghi lẫn pool đọc: gần tác động lên hành trình mua vé của bản một pool hơn (danh sách, chi tiết sự kiện đi qua pool đọc); cần thêm logic chọn số kết nối cho từng pool; vẫn không tương đương bản một pool (5+2 khác 5).
+- Ép proxy lấy kết nối (gọi một lệnh trên kết nối lười): giữ được pool ghi nhưng audit vẫn mất số liệu pool.
+
+**Hệ quả và giới hạn.** Trên bản hai pool, ca `POOL-EVENT` chỉ làm cạn pool ghi; các truy vấn đọc công khai của Event qua pool đọc có thể không chịu ảnh hưởng (**chưa đo** dưới tải). Ca `POOL-EVENT` thu trên bản này không gộp với dữ liệu W2/W3 (bản một pool); phải so với nền của chính bản hai pool. Demo C6 dùng `PAUSE-PAYMENT`, không phụ thuộc lựa chọn này. Kết luận phụ thuộc: mọi ca `POOL-EVENT` sau này trên bản từ main mới.

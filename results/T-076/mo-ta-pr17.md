@@ -58,30 +58,40 @@ Chỉ thêm: Collector 1 pod (`deploy/k8s/otel-collector/`, lọc dữ liệu nh
 
 ## Hoàn tác
 
-> **Chưa soát lại theo main `befe155`:** PR #62/#63 đổi CD của Booking, Ticket (khóa `PG_*`, `RETIRED_BOOKING_DB_KEYS`, `RETIRED_TICKET_DB_KEYS`, `BOOKING_DATABASE_REBUILD_REQUIRED`, …). Hai dòng Booking, Ticket dưới đây viết theo CD tại `88c6893`; soát lại với `deploy-k8s-service.sh` tại đầu PR trước khi merge.
+Theo `deploy/scripts/deploy-k8s-service.sh` tại đầu PR (`401a177`, main `befe155`). Từ main này, Booking, Event, Payment, Ticket đều định tuyến PostgreSQL theo transaction read-only; lần phát **mới** (không phải `rollback`) luôn đi đường "định dạng mới", không còn cờ reader hay bản writer-only.
 
-**Điều kiện trước merge:** nếu Booking hoặc Ticket đang bật đọc replica, CD từ chối image mới khi thiếu bản writer-only cùng image; nhóm chuyển về writer-only trên bản đang chạy trước khi merge. Điều kiện số Pod của bản nền khác nhau theo service (`deploy-k8s-service.sh` tại đầu PR):
+**Điều kiện trước merge (lần phát mới của từng service):**
 
-- **Booking:** bản nền cho reader phải là bản 2 Pod (HPA 2/2); bản một Pod chỉ là writer-only tạm.
-- **Ticket:** bản writer đòi HPA 1/1, cùng cấu hình và cùng image với bản đích.
-- **Event** (từ main `88c6893`): như Payment, không còn cờ reader và `writer-baseline`; đọc replica theo transaction read-only qua `PG_RO_HOST`. CD từ chối Secret còn khóa cũ (`RETIRED_EVENT_DB_KEYS`) hoặc thiếu `PG_*` (`MISSING_SECRET_KEYS EVENT_DATABASE`).
-- **Payment** (từ main `85b5033`): không còn cờ reader và `writer-baseline`; đọc replica theo transaction read-only qua `PG_RO_HOST`. CD từ chối Secret còn khóa cũ (`RETIRED_PAYMENT_DB_KEYS`). Payment không cần lịch writer-only khi merge PR này.
+| Service | Secret | Profile | Mã CD từ chối (trước khi áp workload; workload cũ giữ nguyên) |
+|---|---|---|---|
+| Booking | đủ `PG_RW_HOST`, `PG_RO_HOST`, `PG_DB`, `PG_USER`, `PG_PASSWORD`; RW khác RO; pool ≤ 5/2; không còn khóa `BOOKING_DB_*`, `BOOKING_SALES_*_REPLICA_*`; không đặt DB/Spring qua ConfigMap, `env`, JSON, JVM, args | HPA 1/1, PDB `minAvailable: 1`, anti-affinity bắt buộc, không ghim node | `MISSING_SECRET_KEYS BOOKING_DATABASE`, `RETIRED_BOOKING_DB_KEYS`, `INVALID_BOOKING_DB_POOL`, `INVALID_BOOKING_DB_ENDPOINT`, `INVALID_BOOKING_DB_SOURCE`, `INVALID_BOOKING_CACHE_POLICY`, `INVALID_BOOKING_POD_HA` |
+| Ticket | như Booking với khóa `TICKET_DB_*`, `TICKET_LIST_REPLICA_*` là khóa cũ | HPA 1/1 (profile recovery-1), **không** PDB | `MISSING_SECRET_KEYS TICKET_DATABASE`, `RETIRED_TICKET_DB_KEYS`, `TICKET_UNMANAGED_PDB_PRESENT`, `INVALID_TICKET_DB_POOL`, `INVALID_TICKET_DB_ENDPOINT`, `INVALID_TICKET_DB_SOURCE`, `INVALID_TICKET_RECOVERY_PROFILE` |
+| Event | đủ bảy khóa `PG_*` (gồm hai cỡ pool); RW khác RO; pool ≤ 5/2; không còn `EVENT_DB_*`, `EVENT_READ_REPLICA_*`; không đặt DB/Spring qua ConfigMap, `env`, JSON, JVM, args | như main | `MISSING_SECRET_KEYS EVENT_DATABASE`, `RETIRED_EVENT_DB_KEYS`, `INVALID_EVENT_DB_POOL`, `INVALID_EVENT_DB_ENDPOINT`, `INVALID_EVENT_DB_SOURCE` |
+| Payment | đủ năm khóa `PG_*`; RW khác RO; cỡ pool là số nguyên dương (mặc định ứng dụng 10/10); không còn `PAYMENT_DB_*`, `PAYMENT_REPORT_REPLICA_*` | như main | `MISSING_SECRET_KEYS PAYMENT_DATABASE`, `RETIRED_PAYMENT_DB_KEYS`, `INVALID_PAYMENT_DB_POOL`, `INVALID_PAYMENT_DB_ENDPOINT`, `INVALID_PAYMENT_DB_SOURCE` |
 
-Người giữ cấu hình xác nhận cả trạng thái reader **đang chạy** lẫn **định phát** của Booking, Ticket; `writer-baseline` có thể còn sau khi đã tắt reader.
+**Nguồn cấu hình của lần phát mới.** Workflow lấy GitHub Secret `ENV_<SVC>` (`ENV_BOOKING_SERVICE`, `ENV_EVENT_SERVICE`, `ENV_PAYMENT_SERVICE`, `ENV_TICKET_SERVICE`), ghi ra env-file trên máy điều khiển (`.github/workflows/_deploy-service.yml`), rồi CD dựng Secret của revision mới từ env-file đó và kiểm như bảng trên (`deploy-k8s-service.sh` dòng 325–369 và khối từng service). Secret đang chạy trên cụm là của revision cũ, chỉ mô tả C0. Vì vậy trước merge, người giữ cấu hình xác nhận **nội dung `ENV_<SVC>`** của bốn service đúng bảng trên (tên khóa, RW khác RO, cỡ pool; không cần công bố giá trị) và profile đúng bảng. Booking ghi thêm `booking-database-contract.json` (image + commit nguồn) ở lần phát mới; `recreate` và `rollback` về đích định dạng mới của Booking kiểm hợp đồng này (`BOOKING_DATABASE_REBUILD_REQUIRED` khi không khớp). Bước tạo nền writer-only hay bản 2 Pod của CD cũ **không** còn áp dụng cho lần phát mới.
 
 **Đích hoàn tác.** CD `rollback` đọc file `previous` **ghi sau lần phát PR này**, không phải file `previous` đọc trước merge.
 
-- Trước merge: ghi `current` (gọi là C0) của từng service.
-- Sau lần phát, `previous` là:
-  - `writer-baseline` của revision mới, nếu CD ghi file này (Booking, Ticket khi đang hoặc vừa dùng reader);
+- Trước merge: ghi `current` (gọi là C0) của từng service, cùng image và dạng Secret của C0 (dạng `PG_*` hay khóa cũ).
+- Sau lần phát thành công, `previous` là:
   - Discovery: `compatible-previous`, nếu lần phát hoàn tất migration;
-  - còn lại: C0.
+  - còn lại (gồm Booking, Event, Payment, Ticket): C0.
+- `rollback` về C0 áp lại đúng snapshot của C0 (image, ConfigMap, Secret đã lưu), không dùng env-file mới:
+  - C0 ở dạng `PG_*`: kiểm như lần phát mới; Booking kiểm thêm hợp đồng của C0 với chính image đó.
+  - C0 ở dạng khóa cũ (snapshot trước main `befe155`), theo service:
+    - **Ticket:** cần `TICKET_DB_*` (`INVALID_TICKET_LEGACY_SNAPSHOT`). Nếu snapshot bật `TICKET_LIST_REPLICA_ENABLED`, CD **từ chối** đích đó (`TICKET_ROLLBACK_REQUIRES_WRITER_REVISION`, dòng 897–898); thêm `writer-baseline` cũng không làm đích này dùng được.
+    - **Payment:** nếu snapshot có `PAYMENT_REPORT_REPLICA_ENABLED` khác `false` (vắng thì coi là `false`), CD **từ chối** (`PAYMENT_ROLLBACK_REQUIRES_WRITER_REVISION`, dòng 1043–1046); cần `PAYMENT_DB_PASSWORD`, `PAYMENT_DB_URL` (`INVALID_PAYMENT_LEGACY_SNAPSHOT`).
+    - **Booking:** cần `BOOKING_DB_URL`, `BOOKING_DB_USERNAME`, `BOOKING_DB_PASSWORD`; cờ `*_REPLICA_ENABLED` chỉ nhận `true`/`false` (`INVALID_BOOKING_LEGACY_SNAPSHOT`); không kiểm hợp đồng image (hợp đồng chỉ áp cho đích định dạng mới).
+    - **Event:** cần `EVENT_DB_*`; nếu snapshot bật `EVENT_READ_REPLICA_ENABLED` thì các khóa reader cũ phải đủ và đúng mẫu (`INVALID_EVENT_LEGACY_SNAPSHOT`).
+  - `writer-baseline` vẫn có thể được đọc khi lui Ticket về C0 dạng cũ **tắt** reader: nếu thư mục C0 có file `writer-baseline` (bản CD trước main `befe155` có thể đã ghi), CD kiểm file đó (`TICKET_WRITER_REVISION_REQUIRED` khi không hợp lệ, dòng 945–948) và dùng nó làm `previous` (dòng 952). Giá trị này quyết định con trỏ sau khi lui và đích CD thử khôi phục nếu áp C0 lỗi (dòng 1060–1062, 1082–1084); nếu nó trỏ chính C0 thì CD không có đích khác để khôi phục (`NO_PREVIOUS_K8S_REVISION`). Vì vậy khi ghi nhận C0 trước merge, với Ticket kiểm thêm: C0 dạng nào, reader bật hay tắt, và C0 có file `writer-baseline` không (trỏ revision nào). C0 định dạng mới không có file này thì không gặp trường hợp trên.
+  - Hệ quả: nếu C0 của Ticket hoặc Payment là snapshot cũ có bật reader, `rollback` sau merge sẽ bị từ chối; khi đó lui bằng PR revert (phát mới qua CD, dùng `ENV_<SVC>` hiện hành).
 - Phát lỗi giữa chừng, CD **thử** khôi phục; kết quả tùy trường hợp:
   - lỗi kiểm cấu hình (reader, profile) trước khi áp workload: CD dừng, workload cũ vẫn chạy, không có bước khôi phục;
   - Discovery đang chuyển từ Deployment cũ mà áp/kiểm lỗi trước khi xong migration: CD khôi phục **Deployment cũ** (`RESTORED_LEGACY_DISCOVERY`), không phải `compatible-previous`; khôi phục lỗi thì `DISCOVERY_RESTORE_FAILED`, giữ cả hai workload;
   - lỗi áp/kiểm thông thường: CD thử áp lại `previous`; chỉ khi áp và kiểm lại đều đạt mới in `RESTORED_PREVIOUS`; có thể ra `RESTORE_FAILED` (cần người xử lý) hoặc `NO_PREVIOUS_K8S_REVISION`.
   - Discovery đang chuyển từ Deployment cũ có hai mã dừng **trước** mọi bước khôi phục: `DISCOVERY_MIGRATION_FINALIZE_FAILED` (bước kết thúc chuyển đổi lỗi sau khi áp và kiểm đích đạt; workload có thể đã đổi trong khi con trỏ còn cũ) và `LEGACY_APPLICATION_UNDRAIN_FAILED` (đưa ứng dụng cũ trở lại phục vụ lỗi). Gặp hai mã này thì CD chưa thử khôi phục: kiểm workload đang phục vụ và các con trỏ (`current`, `previous`) trước khi chọn đích.
   - Vì vậy sau một lần phát lỗi, đọc thông báo CD và workload thật đang phục vụ (image, số Pod) trước khi kết luận đã về đích nào.
-- Trước khi bấm `rollback`: đọc file `previous` cùng image và profile (số Pod, reader) của đích. Đích không như mong muốn thì dùng PR revert (cũng qua CD).
+- Trước khi bấm `rollback`: đọc file `previous` cùng image, profile (số Pod) và dạng Secret của đích. Đích không như mong muốn thì dùng PR revert (cũng qua CD).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

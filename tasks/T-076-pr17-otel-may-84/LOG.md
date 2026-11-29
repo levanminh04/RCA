@@ -1729,3 +1729,760 @@ Không dùng subagent (Minh dặn ngày 24/11).
 - 29/11 02:47:04Z — Lượt `t076-tin-hieu-002` (600 s ×1) bắt đầu; `GET /api/v1/me` ×3: 200. Bản ghim demo nháp `results/T-076/exp-app/ban-ghim-demo.md`.
 - 29/11 02:47:43–02:57:45Z — **Kiểm tín hiệu lần 2 (bản `t076b`) đạt** (`results/T-076/exp-app/buoc-9/*-2.*`): k6 thoát 0, 13 file khớp hash, 721/721, 3.325 request, 0 lỗi, p95 534,3 ms; đơn `93e706ec…` COMPLETED 1 vé 1 issuance, cửa sổ 144/36/36; `run_remote.sh` 38/38 mục đạt, log nối span gateway 98,1%, 3 service khác 100%. Cảnh báo như Q4 (p95 bật đầu lượt, tự hết); p95 Payment bật lại 02:58:40–02:59:20Z sau khi tải dừng. Metric pool đọc riêng: Event, Booking, Ticket có; Payment chưa có truy vấn đọc. Pool `used` lấy mẫu theo chu kỳ, lượt tải không làm nổi bật pool đọc (max 0 trong 15 phút) — không dùng làm bằng chứng pool đọc không được dùng (503 lúc 01:17Z đã chứng minh đọc công khai đi qua pool đọc).
 - 29/11 03:0xZ — **Bước 9 xong phần máy:** bản ghim demo `results/T-076/exp-app/ban-ghim-demo.md` (mã, image, cấu hình hiệu lực, env, DB, thành phần giữ nguyên, đích hoàn tác, kiểm). Còn mở: lab obs/máy tải `ba1e4cb` (exp-app `eca2064`); sửa hook và rebase chưa qua Codex; mục Hoàn tác PR cho Booking/Ticket chưa soát theo CD `befe155`; báo nhóm (script DB thiếu quyền đọc cho pool đọc; Secret Event trên 84 chưa có `PG_*`).
+- 29/11 04:56Z — **Minh: "trong lúc Codex phản biện (REVIEW-11), phần không chặn thì triển khai theo đề xuất".** (1) Lab obs, máy tải: kiểm HEAD `ba1e4cb`, cây sạch, 0 tiến trình lab → `checkout --detach eca2064`; HEAD = `eca2064`, cây sạch, 6 file đổi chỉ trong `test-environment/` (664/775); không khởi động lại gì (`results/T-076/exp-app/buoc-9/lab-eca2064*`). Ba máy cùng `eca2064`. (2) Lab local nhánh `t076-demo` (chưa push): DEMO `1bd83dc` (thêm `t076-demo.yaml` integration `t076-webhook-demo` → `http://rca-webhook:8080/canh-bao`, `t076-demo-go.yaml.mau`, 3 dashboard `RCA_G1_BO=online-demo-001`), HOAN-TAC `a7393bc` (xóa `t076-demo.yaml`, kích hoạt `t076-demo-go.yaml`, dashboard về `eca2064`). Kiểm: sinh lại với `dev` trùng byte; với bộ demo chỉ đổi tên bộ, 0 dòng `uid` đổi; HOAN-TAC so `eca2064` chỉ thêm file gỡ. Laptop lab về `main`. (3) `results/T-076/exp-app/runbook-online.md` **bản 4** (nháp, chưa duyệt): sửa N3 (C6 và đoạn giữ cấu hình: về D3 trên obs, kiểm cả ba máy trước A1), N4 (bỏ kê file theo đầu ra `g1_b.py` ở B12; thêm C1b kê file G1 trên đĩa sau C1 theo `sau_v082.py:105–134, 222`), N5 (B8 lưu `containerId` của `start`, so ở `get` B8, B9.1, B14; `receive --container-id`); D1, D3 (`eca2064`), D5 (22:16:31Z), D7 (cổng 8083, đầu dò liveness), D8 (`ledger` có, `sudo -n -u ledger` chạy được) kiểm 29/11; §3.1 SHA DEMO/HOAN-TAC; ví dụ làm ấm bước 9 ở B9. Codex `REVIEW-9` (runbook) chưa chạy: chờ REVIEW-11 xong (Minh dặn chạy tuần tự).
+- 29/11 — **Phản hồi REVIEW-11 (Codex, R1–R7).** Minh dán tóm tắt của Codex trước khi người làm tự soát, nên phần tự soát không độc lập. Minh "duyệt ghi decision" → ghi khối DECISIONS "T-076: dựng bản demo trên exp-app (29/11/2026)". Kết luận từng điểm (bảng cuối `REVIEW-11.md`): R1 đúng (CHẶN merge), R2 đúng (CHẶN nghiệm thu C5), R3 đúng (thiết kế; CHẶN nhánh khôi phục DB), R4 đúng một phần, R5 đúng một phần, R6 đúng, R7 đúng. Hai điểm quy trình của Codex: (a) thiếu WHY cho cách A và H1 — đúng, đã thêm WHY-112, WHY-113 (ghi rõ viết sau kết quả, lựa chọn không đổi); (b) chữ duyệt "Rebase lên befe155" — đề xuất ngay trước câu đó (chat 29/11) nêu: rebase, kiểm Booking/Ticket/B16/K8s, mở rộng cách A (env `PG_*` mới, file phủ Ticket/Booking), build, triển khai, chạy lại lượt tải 10 phút, thử lại hook; **không** ghi riêng việc push PR. Push `401a177` dựa trên kế hoạch H1 đã duyệt trước đó ("commit lên nhánh PR, push ghi đè có kiểm (đầu cũ phải là `1e01cc2`)") và việc build bắt buộc lấy commit từ remote; ghi nhận chỗ đề xuất không nói rõ.
+- 29/11 — **Minh "Duyệt ghi và sửa"** (gói sửa REVIEW-11). (1) `results/T-076/mo-ta-pr17.md` mục Hoàn tác viết lại theo `deploy-k8s-service.sh` @`401a177`: bảng điều kiện phát mới cho Booking, Ticket, Event, Payment (khóa `PG_*`, profile, mã CD từ chối), `previous` sau phát = C0 (trừ Discovery), rollback về snapshot C0 dạng `PG_*` hoặc khóa cũ (`writer-baseline` chỉ còn ở Ticket legacy bật reader); 11 mã CD trích đều có trong script; `gh pr edit` → nội dung PR khớp file. (2) Bằng chứng chỉ đọc vào `results/T-076/exp-app/buoc-9/c5/`: `lay-app.{sh,out}` (exp-app: manifest, bảng triển khai, phần an toàn của `so-sanh.json` không có hash giá trị env, `docker inspect` 7 container, trạng thái cột/index sau migration, đọc `payment_schema.tbl_refunds` bằng `payment_admin` 0 dòng, quyền hiện tại 12/12 và 13/13), tách thành `build-manifest.json`, `t076b-trien-khai-1.tsv` (sha256 = trên máy), `so-sanh-an-toan.json`, `container.txt`, `sha256-tren-may.txt`; `ghep-image.json` 7/7 ID trùng manifest = triển khai = container; `lay-obs.{sh,out}` (obs: `/metrics/http_req_failed` lượt 001 0/3.332, 002 0/3.325, sha256 summary trùng `outputs.sha256`; `startsAt`/`endsAt` cảnh báo 29/11). (3) `results/T-076/exp-app/ban-ghim-demo.md` sửa R2–R7. (4) `docs/WHY.md` WHY-112 (cách A), WHY-113 (H1).
+- 29/11 — **Đính chính** (LOG chỉ ghi thêm): mục "02:47:43–02:57:45Z — Kiểm tín hiệu lần 2" ghi "p95 Payment bật lại 02:58:40–02:59:20Z": đúng là `startsAt` 02:58:40Z, `endsAt` 02:59:10Z, nhận resolved 02:59:28Z (`c5/lay-obs.out`). Các mục ghi "0 lỗi" của lượt 001, 002: nguồn là `summary.json#/metrics/http_req_failed` (`value` 0, `passes` 0) trong `c5/lay-obs.out`; file trích `k6-tom-tat*.out`, `tai-get-receive-2.out` ghi `None` vì đọc khóa `rate`. Mục "01:19:54Z — Duyệt cấp quyền": "(12 bảng)", "(13 bảng)" là số bảng có quyền SELECT, không phải số truy vấn đọc; phép đọc Payment trong file lưu dùng sai bảng, đọc lại đạt ở `c5/lay-app.out`. Mục triển khai `t076b` "7/7 health, Eureka UP": Eureka UP 6/6, Discovery không kiểm (`eureka=bo-qua`).
+
+**Kết thúc lượt (29/11, đáp REVIEW-11):**
+1. Đã làm: ghi DECISIONS; kiểm R1–R7 trên file thật; sửa mô tả PR (và PR), lấy bằng chứng C5, sửa bản ghim, thêm WHY-112/113, điền bảng phản hồi REVIEW-11.
+2. File đã thay đổi: `docs/DECISIONS.md`, `docs/WHY.md`, `results/T-076/mo-ta-pr17.md`, `results/T-076/exp-app/ban-ghim-demo.md`, `results/T-076/exp-app/buoc-9/c5/` (mới), `tasks/T-076-pr17-otel-may-84/REVIEW-11.md` (bảng phản hồi), LOG này; mô tả PR #17 trên GitHub. Trước đó trong ngày (chưa commit): `results/T-076/exp-app/runbook-online.md` bản 4, `buoc-9/lab-eca2064*`. Lab local nhánh `t076-demo` (DEMO `1bd83dc`, HOAN-TAC `a7393bc`, chưa push). Chưa commit repo RCA.
+3. Kiểm đã chạy: grep 11 mã CD trong script; so nội dung PR với file; sha256 file kéo về = trên máy; ghép ID 7/7; trích `http_req_failed`, `endsAt`; đọc chỉ đọc quyền và trạng thái DB.
+4. Còn mở và cần Minh: nhóm xác nhận dạng Secret/profile trên 84 trước merge (R1); đường đọc ứng dụng Payment chưa kiểm (R5); đường lui (a) chưa diễn tập, (b) chỉ khi Minh quyết riêng (R3); Codex kiểm lại các sửa này (REVIEW-12, prompt dưới) rồi mới tới REVIEW-9 (runbook bản 4) theo thứ tự tuần tự; commit hồ sơ.
+5. Bước tiếp theo chính xác: Minh gửi prompt dưới cho Codex (ghi `REVIEW-12.md`); sau đó soạn prompt REVIEW-9 cho runbook bản 4 + cặp DEMO/HOAN-TAC.
+6. Lệnh cuối: `gh pr edit 17 --repo levanminh04/flash-ticket-platform --body-file results/T-076/mo-ta-pr17.md`.
+
+## Prompt cho Codex kiểm lại phản hồi và sửa REVIEW-11 (REVIEW-12) — soạn 29/11, Minh chọn gửi hay không
+
+```text
+Bạn thực hiện một lượt đánh giá độc lập trong repo D:\RCA-flashticket.
+Đọc AGENTS.md trước. Giữ đúng vai trò và phạm vi đã được Minh duyệt.
+
+Thông tin lượt này:
+- Task hoặc đề xuất: T-076, tasks/T-076-pr17-otel-may-84/ (SPEC.md bản 6).
+- Công đoạn: kiểm lại phản hồi của người làm và bản sửa cho REVIEW-11 (PR #17 sau REVIEW-10 và bước 9 Phần B). Minh duyệt "Duyệt ghi và sửa" ngày 29/11 cho: bảng phản hồi REVIEW-11, mục LOG, sửa mục Hoàn tác của mô tả PR (R1) và đăng lên PR, lấy chỉ đọc bằng chứng sẵn có trên exp-app/obs vào results/T-076/exp-app/buoc-9/c5/ (R2, R4, R5, R7), sửa bản ghim demo (R2–R7), thêm WHY-112, WHY-113; trước đó Minh duyệt ghi khối DECISIONS T-076 ngày 29/11.
+- Gói/cổng: P9/P10, việc tích hợp ngoài G0–G4; không kèm khối trọng tâm cổng.
+- Người làm và người phản biện chính thức: người làm Claude, người phản biện Codex.
+- Tài liệu gốc: tasks/T-076-pr17-otel-may-84/{SPEC.md,LOG.md}; results/T-076/mo-ta-pr17.md (và mô tả PR #17 trên GitHub); results/T-076/exp-app/ban-ghim-demo.md; results/T-076/exp-app/buoc-9/ (gồm c5/); docs/WHY.md (WHY-112, WHY-113); docs/DECISIONS.md (khối "T-076: dựng bản demo trên exp-app (29/11/2026)"); git diff của các file trên so với 4ba7e52; DT18, hướng dẫn của cô, MRP P9/P10.
+- Phản biện và phản hồi trước: tasks/T-076-pr17-otel-may-84/REVIEW.md, REVIEW-2.md … REVIEW-8.md, REVIEW-10.md, REVIEW-11.md (bảng "Phản hồi của người làm" ở cuối mỗi bản); tasks/T-077-don-lab-truoc-demo/REVIEW-2.md. REVIEW-9.md dành cho lượt soát runbook-online.md bản cuối.
+- Code và kết quả liên quan: repo FlashTicket D:/Project/flash-ticket-platform, origin/main befe155; worktree D:/Project/ft-pr17-dung-lai @401a177 (cùng đầu PR #17; deploy/scripts/deploy-k8s-service.sh là nguồn cho mục Hoàn tác); PR #17 https://github.com/levanminh04/flash-ticket-platform/pull/17. Repo lab D:/Project/flashticket-rca-lab @eca2064. Chỉ đọc. Không vào máy 84, exp-app, obs, máy tải.
+- Phạm vi ghi được Minh cho phép trong lượt này: chỉ ghi tasks/T-076-pr17-otel-may-84/REVIEW-12.md (chưa có; theo mẫu tasks/_MAU/REVIEW.md). Không sửa file nào khác, không bình luận lên PR.
+
+Không sửa ngoài phạm vi trên, không commit. Chưa có quyền ghi rõ ràng thì chỉ đọc và trả lời trong chat. Giữ các bản lượt cũ. Không đọc dữ liệu khóa hoặc chạy thực nghiệm ngoài quyền được duyệt.
+
+Đọc nguồn và đầu ra gốc trước khi đọc kết luận các lượt phản biện/phản hồi. Lập nhận xét độc lập trước, không lấy tóm tắt trong LOG thay bằng chứng trên file thật.
+Nguồn đối chiếu: docs/STATE.md, SPEC và LOG nếu có; phần trực tiếp chi phối trong docs/MRP.md, docs/WHY.md, docs/DECISIONS.md, docs/LESSONS.md.
+Nguồn đề tài: docs/reference/sources/DT18-de-tai-va-nhiem-vu.md và docs/reference/sources/advisor-2026-09-23.md.
+
+Nhiệm vụ: tìm lỗi ảnh hưởng tới (1) tính đúng của lập luận, phương pháp hoặc kết quả,
+hoặc (2) độ khớp với DT18 và hướng dẫn của cô.
+Kiểm cụ thể: đầu ra có đạt "Tiêu chí xong" trong SPEC không; có ghi ra ngoài "Phạm vi ghi" không;
+số trong văn bản có khớp file kết quả không (chạy lại nếu rẻ và được phép); có nhãn nào lọt vào phương pháp không;
+có lựa chọn nào thiếu lý do trong docs/WHY.md không; có lặp sai lầm nào trong docs/LESSONS.md không.
+
+Bổ sung yêu cầu phản biện:
+1. Phân biệt yêu cầu của DT18/cô, quyết định của Minh, đề xuất và ứng viên. Đối chiếu các câu “chọn”, “sẽ”, “dùng để” với thời điểm bằng chứng phải có. Tìm trường hợp kế hoạch nói chọn sau thực nghiệm nhưng đã cam kết cơ chế trước đó.
+2. Kiểm lập luận trong WHY, không chỉ kiểm có mục “tại sao”. Tìm phương án đối lập giả và kết luận mạnh hơn bằng chứng. Khi nêu lỗi, xét cả đoạn có thể phản bác finding đó.
+3. Khi tính đúng phụ thuộc vào phương pháp hoặc benchmark được dẫn, đọc bài/code chính thức ở revision liên quan. Lần theo phần chọn đầu vào, tiền xử lý, dùng nhãn, xử lý ngoại lệ và lưu kết quả. Không mặc định code chính thức hoặc bản mới nhất cho kết quả hợp lệ.
+4. Lần theo thông tin đồ thị và nhãn từ đầu vào → đặc trưng → điểm bất thường → tập ứng viên → xếp hạng. Với đối chứng “không đồ thị”, xác định thông tin cấu trúc còn lại và phạm vi kết luận phép so sánh thực sự hỗ trợ.
+5. Phân biệt lỗi đã xảy ra, mâu thuẫn thiết kế và nguy cơ chưa kiểm. Không biến OPEN thành lỗi chỉ vì chưa hoàn thành công việc thuộc gói sau. Không yêu cầu làm xong P4 ngay tại G0.
+6. Mỗi finding ghi rõ bước chịu ảnh hưởng, bằng chứng, hậu quả và sửa tối thiểu. Không tìm cho đủ số lượng. Không đề xuất thêm quy trình, cổng hoặc phép kiểm “cho chắc”. Không chạy thực nghiệm mới hay mở dữ liệu khóa ngoài phạm vi được phép.
+7. Kiểm cả đạt SPEC và đạt phần mục tiêu nguồn. Nếu chỉ đạt một phần, nêu phần thiếu và quyết định phụ thuộc. Không dùng “chưa kiểm” làm căn cứ đã xác nhận hoặc “ngoài SPEC” để bỏ nghĩa vụ nghiên cứu. Không ép một nguyên nhân vào chỗ chưa biết.
+8. Với nhận định quan trọng, hỏi còn nguyên nhân khả thi nào khác giải thích kết quả và bằng chứng có phân xử được không. Trước khi dùng đầu ra cũ, kiểm hash theo manifest phù hợp; lệch thì dừng phần phụ thuộc và báo Minh. Số làm bằng chứng phải có đường dẫn và con trỏ JSON hoặc lệnh đã chạy kèm kết quả.
+9. Kiểm tuân thủ quy trình bằng việc thực tế: vai trò, quyền ghi và duyệt phạm vi; nguồn quyết định; tự kiểm; LOG/STATE/bàn giao theo nghĩa vụ của vai trò; tự đổi mục tiêu/tiêu chí/thiết kế; đề nghị chuyển bước khi thiếu căn cứ. Áp dụng luật và quyền có hiệu lực ở thời điểm việc được làm, không tự mở lại task đã đóng. Chỉ báo vi phạm có bằng chứng và ảnh hưởng cụ thể, không chỉ xác nhận đã đọc AGENTS.
+10. Sau tự soát, kiểm từng điểm và phản hồi các lượt trước: đúng / đúng một phần / sai / chưa kiểm được, với bằng chứng riêng. Không mặc nhiên đồng ý với bên nào. Nêu phạm vi lỗi rộng/hẹp hơn hoặc mặt trái của đề xuất sửa.
+11. Rà cả phần không được nêu trong LOG, báo cáo hay phản biện trước. Với mỗi bước dữ liệu đi qua (đọc → chuyển đổi → tính → chấm), hỏi quy ước của dữ liệu nguồn (giá trị đặc biệt, đơn vị, gốc, alias, rỗng) có được xử lý đúng không. Không coi phần không ai nêu là đã đúng.
+12. Một trạng thái xảy ra đồng loạt (100% lỗi, 100% không hỗ trợ, toàn hòa, toàn rỗng) là dấu hiệu cần lần tới đầu vào, không phải kết quả để diễn giải. Không dùng nó làm căn cứ thiết kế trước khi lần.
+13. Điểm cuối khớp số công bố, hay "chạy không lỗi", chưa chứng minh thành phần chạy đúng. Kiểm trung gian và phép kiểm không cần nhãn.
+14. Câu có "mọi", "đều", "không đổi", "trùng" phải nói rõ đại lượng và có lệnh đếm trên đủ đối tượng.
+15. Trước khi đề xuất sửa hoặc ghi vào một file dùng chung (code, script, tài liệu), kiểm file đó có bị ghim trong manifest, plan hoặc vân tay job nào không. Nêu rõ thao tác nào làm đổi hash và ảnh hưởng tới đâu.
+16. Kiểm tiêu chí so sánh hoặc chấp nhận được khai trước khi xem kết quả. Đổi tiêu chí sau khi xem phải khai là sửa sau.
+17. Với lượt chạy, tách lỗi hạ tầng và điều phối (tiến trình, nguồn điện, kết nối, giới hạn thời gian) khỏi lỗi phương pháp; lỗi hạ tầng không được ghi thành kết quả khoa học.
+18. Phản biện một kế hoạch thì kiểm cả đường thực thi thật: code có cho phép làm đúng như kế hoạch nói không (guard, thư mục, trạng thái đã khóa). Không chỉ kiểm lập luận trên giấy.
+19. Mỗi phần ghi "chưa xác định", "chưa phân xử", "chưa biết" hoặc OPEN phải kèm giải thích: vì sao chưa xác định được (thiếu dữ kiện gì, hay dữ liệu đã lưu không tách được các giải thích); các giải thích khả thi còn lại; bằng chứng hoặc phép phân tích nào phân xử được, trên dữ liệu nào, chi phí; kết luận nào phụ thuộc. Không dừng ở một câu "chưa xác định".
+20. Mỗi phần chờ Minh quyết phải kèm đề xuất của agent trong chính lượt đó: chọn gì, vì sao, mặt trái, phương án khác đã xét. Prompt bàn giao yêu cầu agent đối phương phản biện các đề xuất ấy. Đề xuất không thay quyết định của Minh.
+
+Không báo: chính tả, văn phong, đề xuất thêm quy trình, thêm phép kiểm "cho chắc".
+Nếu không có lỗi đáng kể, nói thẳng là không có. Không cần tìm cho đủ số lượng.
+
+Mỗi điểm: CHẶN hoặc KHÔNG CHẶN; chặn kết luận/quyết định nào; ở đâu; sai gì;
+bằng chứng (trích dẫn, số, phản ví dụ, lệnh đã chạy); hậu quả; đề xuất sửa tối thiểu hoặc bằng chứng còn thiếu.
+Tiếng Việt, câu ngắn.
+
+Cuối lượt báo:
+1. Đã làm gì.
+2. File đã thay đổi, hoặc không sửa file nào.
+3. Kiểm đã chạy và kết quả.
+4. Bất đồng có bằng chứng, câu hỏi mở, phần thiếu và quyết định bị ảnh hưởng; điều cần Minh quyết.
+
+Đề xuất tiếp tục hoặc dừng phản biện, kèm lý do. Nếu không còn phản đối chưa xử lý ảnh hưởng tính đúng, phạm vi kết luận hoặc quyết định đang xin duyệt, đề xuất dừng; không che bất đồng bên kia còn giữ. Có thể thống nhất giới hạn khi thiếu bằng chứng; kết luận phụ thuộc vẫn OPEN. Minh quyết cuối. Hai agent đồng ý không thay bằng chứng khoa học; dừng phản biện không tự duyệt SPEC, đóng task hoặc mở test.
+
+Sau đó soạn prompt bàn giao cho agent đối phương: chép nguyên văn Prompt chung + đúng Khối công đoạn + Khối cổng hiện có trong docs/review-prompt.md, chỉ điền thông tin trung tính. Giữ vai trò; người làm nhận prompt đáp phản biện, người phản biện nhận prompt kiểm độc lập. Vẫn soạn khi đề xuất dừng để Minh chọn gửi hay dừng; không tự gửi.
+
+Công đoạn: người phản biện kiểm lại phản hồi và sửa.
+Tự soát yêu cầu và đầu ra gốc trước; sau đó đọc phản biện, phản hồi và các thay đổi được duyệt. Kiểm cả ý kiến phản bác reviewer; không mặc định phản hồi hoặc bản sửa đúng.
+Đối chiếu từng điểm với bằng chứng hiện tại, quyền sửa và hậu quả. Có điểm đúng nhưng chưa được Minh duyệt sửa thì ghi đúng trạng thái; không tự coi đã xử lý hoặc ép người làm sửa.
+Chỉ ghi bản phản biện lượt mới được Minh cho phép theo tasks/_MAU/REVIEW.md, hoặc trả lời trong chat. Giữ lịch sử, không ghi LOG/STATE hay sửa thay người làm. Nêu bất đồng còn lại và soạn prompt để người làm đáp.
+```
+- 29/11 — **Phản hồi REVIEW-12 (Codex, R1–R4).** Minh dán tóm tắt của Codex trước khi người làm đọc bản đầy đủ; phần tự soát không độc lập. Kiểm trên code và máy (chỉ đọc): R1 đúng (Ticket cũ bật reader → `TICKET_ROLLBACK_REQUIRES_WRITER_REVISION`; Payment cũ cờ reader khác `false` → `PAYMENT_ROLLBACK_REQUIRES_WRITER_REVISION`, bị bỏ sót); R2 đúng (chưa có kiểm kê đích lui); R3 đúng (WHY-112 gộp bốn thời điểm); R4 đúng. **N1 (tự tìm):** nguồn cấu hình lần phát mới là GitHub Secret `ENV_<SVC>` (`_deploy-service.yml:163, 230–235`), không phải Secret trên cụm; tin báo nhóm soạn 29/11 chỉ sai chỗ.
+- 29/11 — **Minh "Duyệt ghi và sửa"** (gói REVIEW-12). (1) `results/T-076/mo-ta-pr17.md`: thêm "Nguồn cấu hình của lần phát mới" (`ENV_<SVC>` → env-file → Secret revision; xác nhận nội dung `ENV_<SVC>`); bảng Event/Payment thêm RW khác RO, pool, mã `INVALID_*_DB_ENDPOINT/SOURCE`, `MISSING_SECRET_KEYS PAYMENT_DATABASE`; đích C0 dạng cũ theo từng service (Ticket, Payment bật reader bị từ chối; Booking không kiểm hợp đồng; Event cần khóa reader cũ hợp lệ); `writer-baseline` chỉ khi `current` là snapshot cũ bật reader, không áp dụng sau merge; lui bằng PR revert khi C0 bị từ chối. `gh pr edit` → PR khớp file. (2) `buoc-9/c5/dich-lui.{sh,out}` (exp-app, chỉ đọc, không đọc nội dung env): 14/14 tag hai đích; `manifest-t076.json` (chép từ máy); `dich-lui-doi-chieu.json`: ID 14/14 trùng manifest gốc (`t076` trên máy, `t067` `results/T-067/build/build-manifest-dem-lai.json`); 14 file cấu hình trỏ đúng tag/env; digest đủ 7 container hạ tầng. (3) `docs/WHY.md` WHY-112: tách 4 phần (lõi trước build — không đổi; cấp quyền sau 503; host `localhost` sau trùng `pool_name`; mở rộng Ticket/Booking khi rebase), ghi lượt 001 chạy (1)+(2), lượt 002 (1)–(4). (4) `ban-ghim-demo.md`: điều kiện bắt đầu lui đã kiểm, rủi ro `deploy.sh` đổi dở khi thiếu tag; nhánh (b) chỉ các đối tượng trong dump, có thể thất bại cả giao dịch, đối chiếu `pg_restore -l`. (5) `REVIEW-12.md` bảng phản hồi R1–R4, N1. (6) STATE dòng T-076: bỏ chỉ dẫn "xác nhận reader … đọc `writer-baseline`" và "chờ chữ DECISIONS"; thêm xác nhận `ENV_<SVC>` và C0.
+
+**Tin báo nhóm, điểm 2 soạn lại (thay bản 29/11 trong chat; Minh gửi):** "Từ main `befe155`, CD dựng Secret của Booking, Event, Payment, Ticket từ GitHub Secret `ENV_BOOKING_SERVICE`, `ENV_EVENT_SERVICE`, `ENV_PAYMENT_SERVICE`, `ENV_TICKET_SERVICE`. Bốn secret này phải chứa `PG_RW_HOST`, `PG_RO_HOST` (khác nhau), `PG_DB`, `PG_USER`, `PG_PASSWORD` (Event thêm `PG_WRITE_POOL_SIZE`, `PG_READ_POOL_SIZE`; Booking, Event, Ticket pool ≤ 5/2) và không còn khóa cũ (`*_DB_URL/USERNAME/PASSWORD`, `*_REPLICA_*`); nếu không, CD dừng trước khi áp (`MISSING_SECRET_KEYS …`, `RETIRED_*_DB_KEYS`). Secret Event đang chạy trên cụm (`EVENT_DB_PASSWORD`, đọc 28/11) là của revision `85b5033`. Ngoài ra: nếu C0 của Ticket hoặc Payment trên cụm là bản cũ có bật reader thì `rollback` về C0 sau merge sẽ bị CD từ chối."
+
+**Kết thúc lượt (29/11, đáp REVIEW-12):**
+1. Đã làm: kiểm R1–R4 trên code/máy; sửa mô tả PR (và PR), kiểm kê đích lui, sửa WHY-112, bản ghim, STATE; điền bảng REVIEW-12; soạn lại tin báo nhóm.
+2. File đã thay đổi: `results/T-076/mo-ta-pr17.md`, `results/T-076/exp-app/ban-ghim-demo.md`, `results/T-076/exp-app/buoc-9/c5/dich-lui*`, `c5/manifest-t076.json`, `docs/WHY.md`, `docs/STATE.md`, `tasks/T-076-pr17-otel-may-84/REVIEW-12.md` (bảng), LOG này; mô tả PR #17 trên GitHub. Chưa commit (gồm cả các file của lượt REVIEW-11 và runbook bản 4).
+3. Kiểm đã chạy: grep mọi mã dừng CD trong mục Hoàn tác (chỉ tên biến/khóa ghép không có nguyên văn); so PR với file; so ID 14 image với manifest gốc; đọc 14 file cấu hình; `git diff f7f9a0b eca2064 -- test-environment/overrides/`.
+4. Còn mở, cần Minh: nhóm xác nhận `ENV_<SVC>` và C0 trên 84 trước merge; hành vi sau lui chưa diễn tập; đường đọc ứng dụng Payment chưa kiểm; Codex REVIEW-13 (prompt dưới) rồi REVIEW-9 (runbook bản 4); commit hồ sơ.
+5. Bước tiếp theo chính xác: Minh gửi prompt dưới cho Codex (ghi `REVIEW-13.md`).
+6. Lệnh cuối: `gh pr edit 17 --repo levanminh04/flash-ticket-platform --body-file results/T-076/mo-ta-pr17.md`.
+
+## Prompt cho Codex kiểm lại phản hồi và sửa REVIEW-12 (REVIEW-13) — soạn 29/11, Minh chọn gửi hay không
+
+```text
+Bạn thực hiện một lượt đánh giá độc lập trong repo D:\RCA-flashticket.
+Đọc AGENTS.md trước. Giữ đúng vai trò và phạm vi đã được Minh duyệt.
+
+Thông tin lượt này:
+- Task hoặc đề xuất: T-076, tasks/T-076-pr17-otel-may-84/ (SPEC.md bản 6).
+- Công đoạn: kiểm lại phản hồi của người làm và bản sửa cho REVIEW-12 (PR #17 sau REVIEW-10 và bước 9 Phần B). Minh duyệt "Duyệt ghi và sửa" ngày 29/11 cho: bảng phản hồi REVIEW-12 (R1–R4, N1), mục LOG, dòng T-076 của STATE, sửa mục Hoàn tác của mô tả PR và đăng lên PR (R1), kiểm kê chỉ đọc hai đích lui và digest hạ tầng vào results/T-076/exp-app/buoc-9/c5/ (R2), sửa WHY-112 (R3), sửa bản ghim demo (R2, R4).
+- Gói/cổng: P9/P10, việc tích hợp ngoài G0–G4; không kèm khối trọng tâm cổng.
+- Người làm và người phản biện chính thức: người làm Claude, người phản biện Codex.
+- Tài liệu gốc: tasks/T-076-pr17-otel-may-84/{SPEC.md,LOG.md}; docs/STATE.md (dòng T-076); results/T-076/mo-ta-pr17.md (và mô tả PR #17 trên GitHub); results/T-076/exp-app/ban-ghim-demo.md; results/T-076/exp-app/buoc-9/c5/ (gồm dich-lui.{sh,out}, dich-lui-doi-chieu.json, manifest-t076.json); docs/WHY.md (WHY-112, WHY-113); results/T-067/build/build-manifest-dem-lai.json; git diff của các file trên so với 4ba7e52; DT18, hướng dẫn của cô, MRP P9/P10.
+- Phản biện và phản hồi trước: tasks/T-076-pr17-otel-may-84/REVIEW.md, REVIEW-2.md … REVIEW-8.md, REVIEW-10.md, REVIEW-11.md, REVIEW-12.md (bảng "Phản hồi của người làm" ở cuối mỗi bản); tasks/T-077-don-lab-truoc-demo/REVIEW-2.md. REVIEW-9.md dành cho lượt soát runbook-online.md bản cuối.
+- Code và kết quả liên quan: repo FlashTicket D:/Project/flash-ticket-platform, origin/main befe155; worktree D:/Project/ft-pr17-dung-lai @401a177 (cùng đầu PR #17; deploy/scripts/deploy-k8s-service.sh và .github/workflows/_deploy-service.yml là nguồn cho mục Hoàn tác); PR #17 https://github.com/levanminh04/flash-ticket-platform/pull/17. Repo lab D:/Project/flashticket-rca-lab (f7f9a0b, eca2064). Chỉ đọc. Không vào máy 84, exp-app, obs, máy tải.
+- Phạm vi ghi được Minh cho phép trong lượt này: chỉ ghi tasks/T-076-pr17-otel-may-84/REVIEW-13.md (chưa có; theo mẫu tasks/_MAU/REVIEW.md). Không sửa file nào khác, không bình luận lên PR.
+
+Không sửa ngoài phạm vi trên, không commit. Chưa có quyền ghi rõ ràng thì chỉ đọc và trả lời trong chat. Giữ các bản lượt cũ. Không đọc dữ liệu khóa hoặc chạy thực nghiệm ngoài quyền được duyệt.
+
+Đọc nguồn và đầu ra gốc trước khi đọc kết luận các lượt phản biện/phản hồi. Lập nhận xét độc lập trước, không lấy tóm tắt trong LOG thay bằng chứng trên file thật.
+Nguồn đối chiếu: docs/STATE.md, SPEC và LOG nếu có; phần trực tiếp chi phối trong docs/MRP.md, docs/WHY.md, docs/DECISIONS.md, docs/LESSONS.md.
+Nguồn đề tài: docs/reference/sources/DT18-de-tai-va-nhiem-vu.md và docs/reference/sources/advisor-2026-09-23.md.
+
+Nhiệm vụ: tìm lỗi ảnh hưởng tới (1) tính đúng của lập luận, phương pháp hoặc kết quả,
+hoặc (2) độ khớp với DT18 và hướng dẫn của cô.
+Kiểm cụ thể: đầu ra có đạt "Tiêu chí xong" trong SPEC không; có ghi ra ngoài "Phạm vi ghi" không;
+số trong văn bản có khớp file kết quả không (chạy lại nếu rẻ và được phép); có nhãn nào lọt vào phương pháp không;
+có lựa chọn nào thiếu lý do trong docs/WHY.md không; có lặp sai lầm nào trong docs/LESSONS.md không.
+
+Bổ sung yêu cầu phản biện:
+1. Phân biệt yêu cầu của DT18/cô, quyết định của Minh, đề xuất và ứng viên. Đối chiếu các câu “chọn”, “sẽ”, “dùng để” với thời điểm bằng chứng phải có. Tìm trường hợp kế hoạch nói chọn sau thực nghiệm nhưng đã cam kết cơ chế trước đó.
+2. Kiểm lập luận trong WHY, không chỉ kiểm có mục “tại sao”. Tìm phương án đối lập giả và kết luận mạnh hơn bằng chứng. Khi nêu lỗi, xét cả đoạn có thể phản bác finding đó.
+3. Khi tính đúng phụ thuộc vào phương pháp hoặc benchmark được dẫn, đọc bài/code chính thức ở revision liên quan. Lần theo phần chọn đầu vào, tiền xử lý, dùng nhãn, xử lý ngoại lệ và lưu kết quả. Không mặc định code chính thức hoặc bản mới nhất cho kết quả hợp lệ.
+4. Lần theo thông tin đồ thị và nhãn từ đầu vào → đặc trưng → điểm bất thường → tập ứng viên → xếp hạng. Với đối chứng “không đồ thị”, xác định thông tin cấu trúc còn lại và phạm vi kết luận phép so sánh thực sự hỗ trợ.
+5. Phân biệt lỗi đã xảy ra, mâu thuẫn thiết kế và nguy cơ chưa kiểm. Không biến OPEN thành lỗi chỉ vì chưa hoàn thành công việc thuộc gói sau. Không yêu cầu làm xong P4 ngay tại G0.
+6. Mỗi finding ghi rõ bước chịu ảnh hưởng, bằng chứng, hậu quả và sửa tối thiểu. Không tìm cho đủ số lượng. Không đề xuất thêm quy trình, cổng hoặc phép kiểm “cho chắc”. Không chạy thực nghiệm mới hay mở dữ liệu khóa ngoài phạm vi được phép.
+7. Kiểm cả đạt SPEC và đạt phần mục tiêu nguồn. Nếu chỉ đạt một phần, nêu phần thiếu và quyết định phụ thuộc. Không dùng “chưa kiểm” làm căn cứ đã xác nhận hoặc “ngoài SPEC” để bỏ nghĩa vụ nghiên cứu. Không ép một nguyên nhân vào chỗ chưa biết.
+8. Với nhận định quan trọng, hỏi còn nguyên nhân khả thi nào khác giải thích kết quả và bằng chứng có phân xử được không. Trước khi dùng đầu ra cũ, kiểm hash theo manifest phù hợp; lệch thì dừng phần phụ thuộc và báo Minh. Số làm bằng chứng phải có đường dẫn và con trỏ JSON hoặc lệnh đã chạy kèm kết quả.
+9. Kiểm tuân thủ quy trình bằng việc thực tế: vai trò, quyền ghi và duyệt phạm vi; nguồn quyết định; tự kiểm; LOG/STATE/bàn giao theo nghĩa vụ của vai trò; tự đổi mục tiêu/tiêu chí/thiết kế; đề nghị chuyển bước khi thiếu căn cứ. Áp dụng luật và quyền có hiệu lực ở thời điểm việc được làm, không tự mở lại task đã đóng. Chỉ báo vi phạm có bằng chứng và ảnh hưởng cụ thể, không chỉ xác nhận đã đọc AGENTS.
+10. Sau tự soát, kiểm từng điểm và phản hồi các lượt trước: đúng / đúng một phần / sai / chưa kiểm được, với bằng chứng riêng. Không mặc nhiên đồng ý với bên nào. Nêu phạm vi lỗi rộng/hẹp hơn hoặc mặt trái của đề xuất sửa.
+11. Rà cả phần không được nêu trong LOG, báo cáo hay phản biện trước. Với mỗi bước dữ liệu đi qua (đọc → chuyển đổi → tính → chấm), hỏi quy ước của dữ liệu nguồn (giá trị đặc biệt, đơn vị, gốc, alias, rỗng) có được xử lý đúng không. Không coi phần không ai nêu là đã đúng.
+12. Một trạng thái xảy ra đồng loạt (100% lỗi, 100% không hỗ trợ, toàn hòa, toàn rỗng) là dấu hiệu cần lần tới đầu vào, không phải kết quả để diễn giải. Không dùng nó làm căn cứ thiết kế trước khi lần.
+13. Điểm cuối khớp số công bố, hay "chạy không lỗi", chưa chứng minh thành phần chạy đúng. Kiểm trung gian và phép kiểm không cần nhãn.
+14. Câu có "mọi", "đều", "không đổi", "trùng" phải nói rõ đại lượng và có lệnh đếm trên đủ đối tượng.
+15. Trước khi đề xuất sửa hoặc ghi vào một file dùng chung (code, script, tài liệu), kiểm file đó có bị ghim trong manifest, plan hoặc vân tay job nào không. Nêu rõ thao tác nào làm đổi hash và ảnh hưởng tới đâu.
+16. Kiểm tiêu chí so sánh hoặc chấp nhận được khai trước khi xem kết quả. Đổi tiêu chí sau khi xem phải khai là sửa sau.
+17. Với lượt chạy, tách lỗi hạ tầng và điều phối (tiến trình, nguồn điện, kết nối, giới hạn thời gian) khỏi lỗi phương pháp; lỗi hạ tầng không được ghi thành kết quả khoa học.
+18. Phản biện một kế hoạch thì kiểm cả đường thực thi thật: code có cho phép làm đúng như kế hoạch nói không (guard, thư mục, trạng thái đã khóa). Không chỉ kiểm lập luận trên giấy.
+19. Mỗi phần ghi "chưa xác định", "chưa phân xử", "chưa biết" hoặc OPEN phải kèm giải thích: vì sao chưa xác định được (thiếu dữ kiện gì, hay dữ liệu đã lưu không tách được các giải thích); các giải thích khả thi còn lại; bằng chứng hoặc phép phân tích nào phân xử được, trên dữ liệu nào, chi phí; kết luận nào phụ thuộc. Không dừng ở một câu "chưa xác định".
+20. Mỗi phần chờ Minh quyết phải kèm đề xuất của agent trong chính lượt đó: chọn gì, vì sao, mặt trái, phương án khác đã xét. Prompt bàn giao yêu cầu agent đối phương phản biện các đề xuất ấy. Đề xuất không thay quyết định của Minh.
+
+Không báo: chính tả, văn phong, đề xuất thêm quy trình, thêm phép kiểm "cho chắc".
+Nếu không có lỗi đáng kể, nói thẳng là không có. Không cần tìm cho đủ số lượng.
+
+Mỗi điểm: CHẶN hoặc KHÔNG CHẶN; chặn kết luận/quyết định nào; ở đâu; sai gì;
+bằng chứng (trích dẫn, số, phản ví dụ, lệnh đã chạy); hậu quả; đề xuất sửa tối thiểu hoặc bằng chứng còn thiếu.
+Tiếng Việt, câu ngắn.
+
+Cuối lượt báo:
+1. Đã làm gì.
+2. File đã thay đổi, hoặc không sửa file nào.
+3. Kiểm đã chạy và kết quả.
+4. Bất đồng có bằng chứng, câu hỏi mở, phần thiếu và quyết định bị ảnh hưởng; điều cần Minh quyết.
+
+Đề xuất tiếp tục hoặc dừng phản biện, kèm lý do. Nếu không còn phản đối chưa xử lý ảnh hưởng tính đúng, phạm vi kết luận hoặc quyết định đang xin duyệt, đề xuất dừng; không che bất đồng bên kia còn giữ. Có thể thống nhất giới hạn khi thiếu bằng chứng; kết luận phụ thuộc vẫn OPEN. Minh quyết cuối. Hai agent đồng ý không thay bằng chứng khoa học; dừng phản biện không tự duyệt SPEC, đóng task hoặc mở test.
+
+Sau đó soạn prompt bàn giao cho agent đối phương: chép nguyên văn Prompt chung + đúng Khối công đoạn + Khối cổng hiện có trong docs/review-prompt.md, chỉ điền thông tin trung tính. Giữ vai trò; người làm nhận prompt đáp phản biện, người phản biện nhận prompt kiểm độc lập. Vẫn soạn khi đề xuất dừng để Minh chọn gửi hay dừng; không tự gửi.
+
+Công đoạn: người phản biện kiểm lại phản hồi và sửa.
+Tự soát yêu cầu và đầu ra gốc trước; sau đó đọc phản biện, phản hồi và các thay đổi được duyệt. Kiểm cả ý kiến phản bác reviewer; không mặc định phản hồi hoặc bản sửa đúng.
+Đối chiếu từng điểm với bằng chứng hiện tại, quyền sửa và hậu quả. Có điểm đúng nhưng chưa được Minh duyệt sửa thì ghi đúng trạng thái; không tự coi đã xử lý hoặc ép người làm sửa.
+Chỉ ghi bản phản biện lượt mới được Minh cho phép theo tasks/_MAU/REVIEW.md, hoặc trả lời trong chat. Giữ lịch sử, không ghi LOG/STATE hay sửa thay người làm. Nêu bất đồng còn lại và soạn prompt để người làm đáp.
+```
+- 29/11 — **Phản hồi REVIEW-13 (Codex, R1–R2).** Minh dán tóm tắt của Codex trước khi người làm đọc bản đầy đủ. Kiểm trên code @`401a177` và `88c6893`: R1 đúng (Ticket đọc `writer-baseline` của chính đích C0 cũ tắt reader, 945–952; giá trị quyết định con trỏ sau lui và đích khôi phục, 1060–1062, 1082–1084; `88c6893` có ghi file này, 508–534); R2 đúng (`seats_event_idx` tạo sau dump trên `tbl_event_seats` mất theo bảng khi `pg_restore --clean`).
+- 29/11 — **Minh "Duyệt ghi và sửa"** (gói REVIEW-13). (1) `results/T-076/mo-ta-pr17.md`: thay câu "`writer-baseline` chỉ đọc khi `current` … không áp dụng sau merge" bằng điều kiện C0 cũ tắt reader có file `writer-baseline` (kiểm, dùng làm `previous`, `NO_PREVIOUS_K8S_REVISION` khi trỏ chính C0) và việc cần kiểm khi ghi nhận C0 của Ticket; `gh pr edit` → PR khớp file. (2) `results/T-076/exp-app/ban-ghim-demo.md` nhánh (b): đối tượng độc lập ngoài dump có thể còn; index/ràng buộc gắn vào bảng được dựng lại mất theo bảng (ví dụ `seats_event_idx`). (3) Bảng phản hồi `REVIEW-13.md`; STATE dòng T-076.
+
+**Kết thúc lượt (29/11, đáp REVIEW-13):**
+1. Đã làm: kiểm R1–R2 trên code; sửa hai câu; đăng lại PR; điền bảng REVIEW-13.
+2. File đã thay đổi: `results/T-076/mo-ta-pr17.md`, `results/T-076/exp-app/ban-ghim-demo.md`, `tasks/T-076-pr17-otel-may-84/REVIEW-13.md` (bảng), `docs/STATE.md`, LOG này; mô tả PR #17 trên GitHub. Chưa commit (gồm các file của lượt REVIEW-11, REVIEW-12 và runbook bản 4).
+3. Kiểm đã chạy: đọc `deploy-k8s-service.sh` @`401a177` (296–305, 942–952, 1056–1064, 1078–1090) và @`88c6893` (508–534); grep `NO_PREVIOUS_K8S_REVISION` (có); so PR với file.
+4. Đề xuất dừng phản biện phần PR và bước 9: hai sửa cuối là văn bản có dòng mã dẫn; REVIEW-13 đã công nhận kiểm kê đích lui và WHY-112; không còn bất đồng ảnh hưởng tính đúng. Mặt trái: hai câu mới chưa được Codex xác nhận (prompt REVIEW-14 dưới, Minh chọn gửi hay dừng). Còn mở (không do phản biện giải quyết): nhóm xác nhận `ENV_<SVC>` và C0 (gồm `writer-baseline` của Ticket) trên 84 trước merge; hành vi sau lui chưa diễn tập; nhánh phục hồi DB (b) để mở; đường đọc ứng dụng Payment chưa kiểm.
+5. Bước tiếp theo chính xác: Minh chọn gửi REVIEW-14 hoặc dừng; sau đó soạn prompt REVIEW-9 (runbook bản 4 + cặp DEMO/HOAN-TAC `1bd83dc`/`a7393bc`); commit hồ sơ khi Minh duyệt.
+6. Lệnh cuối: `gh pr edit 17 --repo levanminh04/flash-ticket-platform --body-file results/T-076/mo-ta-pr17.md`.
+
+## Prompt cho Codex kiểm lại phản hồi và sửa REVIEW-13 (REVIEW-14) — soạn 29/11, Minh chọn gửi hay dừng
+
+```text
+Bạn thực hiện một lượt đánh giá độc lập trong repo D:\RCA-flashticket.
+Đọc AGENTS.md trước. Giữ đúng vai trò và phạm vi đã được Minh duyệt.
+
+Thông tin lượt này:
+- Task hoặc đề xuất: T-076, tasks/T-076-pr17-otel-may-84/ (SPEC.md bản 6).
+- Công đoạn: kiểm lại phản hồi của người làm và bản sửa cho REVIEW-13 (PR #17 sau REVIEW-10 và bước 9 Phần B). Minh duyệt "Duyệt ghi và sửa" ngày 29/11 cho: sửa một câu về `writer-baseline` của Ticket trong mục Hoàn tác của mô tả PR và đăng lên PR (R1), sửa một câu về đối tượng sau dump trong nhánh (b) của bản ghim demo (R2), bảng phản hồi REVIEW-13, mục LOG, dòng T-076 của STATE.
+- Gói/cổng: P9/P10, việc tích hợp ngoài G0–G4; không kèm khối trọng tâm cổng.
+- Người làm và người phản biện chính thức: người làm Claude, người phản biện Codex.
+- Tài liệu gốc: tasks/T-076-pr17-otel-may-84/{SPEC.md,LOG.md}; docs/STATE.md (dòng T-076); results/T-076/mo-ta-pr17.md (và mô tả PR #17 trên GitHub); results/T-076/exp-app/ban-ghim-demo.md; git diff của các file trên so với 4ba7e52; DT18, hướng dẫn của cô, MRP P9/P10.
+- Phản biện và phản hồi trước: tasks/T-076-pr17-otel-may-84/REVIEW.md, REVIEW-2.md … REVIEW-8.md, REVIEW-10.md … REVIEW-13.md (bảng "Phản hồi của người làm" ở cuối mỗi bản); tasks/T-077-don-lab-truoc-demo/REVIEW-2.md. REVIEW-9.md dành cho lượt soát runbook-online.md bản cuối.
+- Code và kết quả liên quan: repo FlashTicket D:/Project/flash-ticket-platform, origin/main befe155; worktree D:/Project/ft-pr17-dung-lai @401a177 (deploy/scripts/deploy-k8s-service.sh; bản cũ git show 88c6893:deploy/scripts/deploy-k8s-service.sh); PR #17 https://github.com/levanminh04/flash-ticket-platform/pull/17; results/T-076/exp-app/buoc-9/c5/. Chỉ đọc. Không vào máy 84, exp-app, obs, máy tải.
+- Phạm vi ghi được Minh cho phép trong lượt này: chỉ ghi tasks/T-076-pr17-otel-may-84/REVIEW-14.md (chưa có; theo mẫu tasks/_MAU/REVIEW.md). Không sửa file nào khác, không bình luận lên PR.
+
+Không sửa ngoài phạm vi trên, không commit. Chưa có quyền ghi rõ ràng thì chỉ đọc và trả lời trong chat. Giữ các bản lượt cũ. Không đọc dữ liệu khóa hoặc chạy thực nghiệm ngoài quyền được duyệt.
+
+Đọc nguồn và đầu ra gốc trước khi đọc kết luận các lượt phản biện/phản hồi. Lập nhận xét độc lập trước, không lấy tóm tắt trong LOG thay bằng chứng trên file thật.
+Nguồn đối chiếu: docs/STATE.md, SPEC và LOG nếu có; phần trực tiếp chi phối trong docs/MRP.md, docs/WHY.md, docs/DECISIONS.md, docs/LESSONS.md.
+Nguồn đề tài: docs/reference/sources/DT18-de-tai-va-nhiem-vu.md và docs/reference/sources/advisor-2026-09-23.md.
+
+Nhiệm vụ: tìm lỗi ảnh hưởng tới (1) tính đúng của lập luận, phương pháp hoặc kết quả,
+hoặc (2) độ khớp với DT18 và hướng dẫn của cô.
+Kiểm cụ thể: đầu ra có đạt "Tiêu chí xong" trong SPEC không; có ghi ra ngoài "Phạm vi ghi" không;
+số trong văn bản có khớp file kết quả không (chạy lại nếu rẻ và được phép); có nhãn nào lọt vào phương pháp không;
+có lựa chọn nào thiếu lý do trong docs/WHY.md không; có lặp sai lầm nào trong docs/LESSONS.md không.
+
+Bổ sung yêu cầu phản biện:
+1. Phân biệt yêu cầu của DT18/cô, quyết định của Minh, đề xuất và ứng viên. Đối chiếu các câu “chọn”, “sẽ”, “dùng để” với thời điểm bằng chứng phải có. Tìm trường hợp kế hoạch nói chọn sau thực nghiệm nhưng đã cam kết cơ chế trước đó.
+2. Kiểm lập luận trong WHY, không chỉ kiểm có mục “tại sao”. Tìm phương án đối lập giả và kết luận mạnh hơn bằng chứng. Khi nêu lỗi, xét cả đoạn có thể phản bác finding đó.
+3. Khi tính đúng phụ thuộc vào phương pháp hoặc benchmark được dẫn, đọc bài/code chính thức ở revision liên quan. Lần theo phần chọn đầu vào, tiền xử lý, dùng nhãn, xử lý ngoại lệ và lưu kết quả. Không mặc định code chính thức hoặc bản mới nhất cho kết quả hợp lệ.
+4. Lần theo thông tin đồ thị và nhãn từ đầu vào → đặc trưng → điểm bất thường → tập ứng viên → xếp hạng. Với đối chứng “không đồ thị”, xác định thông tin cấu trúc còn lại và phạm vi kết luận phép so sánh thực sự hỗ trợ.
+5. Phân biệt lỗi đã xảy ra, mâu thuẫn thiết kế và nguy cơ chưa kiểm. Không biến OPEN thành lỗi chỉ vì chưa hoàn thành công việc thuộc gói sau. Không yêu cầu làm xong P4 ngay tại G0.
+6. Mỗi finding ghi rõ bước chịu ảnh hưởng, bằng chứng, hậu quả và sửa tối thiểu. Không tìm cho đủ số lượng. Không đề xuất thêm quy trình, cổng hoặc phép kiểm “cho chắc”. Không chạy thực nghiệm mới hay mở dữ liệu khóa ngoài phạm vi được phép.
+7. Kiểm cả đạt SPEC và đạt phần mục tiêu nguồn. Nếu chỉ đạt một phần, nêu phần thiếu và quyết định phụ thuộc. Không dùng “chưa kiểm” làm căn cứ đã xác nhận hoặc “ngoài SPEC” để bỏ nghĩa vụ nghiên cứu. Không ép một nguyên nhân vào chỗ chưa biết.
+8. Với nhận định quan trọng, hỏi còn nguyên nhân khả thi nào khác giải thích kết quả và bằng chứng có phân xử được không. Trước khi dùng đầu ra cũ, kiểm hash theo manifest phù hợp; lệch thì dừng phần phụ thuộc và báo Minh. Số làm bằng chứng phải có đường dẫn và con trỏ JSON hoặc lệnh đã chạy kèm kết quả.
+9. Kiểm tuân thủ quy trình bằng việc thực tế: vai trò, quyền ghi và duyệt phạm vi; nguồn quyết định; tự kiểm; LOG/STATE/bàn giao theo nghĩa vụ của vai trò; tự đổi mục tiêu/tiêu chí/thiết kế; đề nghị chuyển bước khi thiếu căn cứ. Áp dụng luật và quyền có hiệu lực ở thời điểm việc được làm, không tự mở lại task đã đóng. Chỉ báo vi phạm có bằng chứng và ảnh hưởng cụ thể, không chỉ xác nhận đã đọc AGENTS.
+10. Sau tự soát, kiểm từng điểm và phản hồi các lượt trước: đúng / đúng một phần / sai / chưa kiểm được, với bằng chứng riêng. Không mặc nhiên đồng ý với bên nào. Nêu phạm vi lỗi rộng/hẹp hơn hoặc mặt trái của đề xuất sửa.
+11. Rà cả phần không được nêu trong LOG, báo cáo hay phản biện trước. Với mỗi bước dữ liệu đi qua (đọc → chuyển đổi → tính → chấm), hỏi quy ước của dữ liệu nguồn (giá trị đặc biệt, đơn vị, gốc, alias, rỗng) có được xử lý đúng không. Không coi phần không ai nêu là đã đúng.
+12. Một trạng thái xảy ra đồng loạt (100% lỗi, 100% không hỗ trợ, toàn hòa, toàn rỗng) là dấu hiệu cần lần tới đầu vào, không phải kết quả để diễn giải. Không dùng nó làm căn cứ thiết kế trước khi lần.
+13. Điểm cuối khớp số công bố, hay "chạy không lỗi", chưa chứng minh thành phần chạy đúng. Kiểm trung gian và phép kiểm không cần nhãn.
+14. Câu có "mọi", "đều", "không đổi", "trùng" phải nói rõ đại lượng và có lệnh đếm trên đủ đối tượng.
+15. Trước khi đề xuất sửa hoặc ghi vào một file dùng chung (code, script, tài liệu), kiểm file đó có bị ghim trong manifest, plan hoặc vân tay job nào không. Nêu rõ thao tác nào làm đổi hash và ảnh hưởng tới đâu.
+16. Kiểm tiêu chí so sánh hoặc chấp nhận được khai trước khi xem kết quả. Đổi tiêu chí sau khi xem phải khai là sửa sau.
+17. Với lượt chạy, tách lỗi hạ tầng và điều phối (tiến trình, nguồn điện, kết nối, giới hạn thời gian) khỏi lỗi phương pháp; lỗi hạ tầng không được ghi thành kết quả khoa học.
+18. Phản biện một kế hoạch thì kiểm cả đường thực thi thật: code có cho phép làm đúng như kế hoạch nói không (guard, thư mục, trạng thái đã khóa). Không chỉ kiểm lập luận trên giấy.
+19. Mỗi phần ghi "chưa xác định", "chưa phân xử", "chưa biết" hoặc OPEN phải kèm giải thích: vì sao chưa xác định được (thiếu dữ kiện gì, hay dữ liệu đã lưu không tách được các giải thích); các giải thích khả thi còn lại; bằng chứng hoặc phép phân tích nào phân xử được, trên dữ liệu nào, chi phí; kết luận nào phụ thuộc. Không dừng ở một câu "chưa xác định".
+20. Mỗi phần chờ Minh quyết phải kèm đề xuất của agent trong chính lượt đó: chọn gì, vì sao, mặt trái, phương án khác đã xét. Prompt bàn giao yêu cầu agent đối phương phản biện các đề xuất ấy. Đề xuất không thay quyết định của Minh.
+
+Không báo: chính tả, văn phong, đề xuất thêm quy trình, thêm phép kiểm "cho chắc".
+Nếu không có lỗi đáng kể, nói thẳng là không có. Không cần tìm cho đủ số lượng.
+
+Mỗi điểm: CHẶN hoặc KHÔNG CHẶN; chặn kết luận/quyết định nào; ở đâu; sai gì;
+bằng chứng (trích dẫn, số, phản ví dụ, lệnh đã chạy); hậu quả; đề xuất sửa tối thiểu hoặc bằng chứng còn thiếu.
+Tiếng Việt, câu ngắn.
+
+Cuối lượt báo:
+1. Đã làm gì.
+2. File đã thay đổi, hoặc không sửa file nào.
+3. Kiểm đã chạy và kết quả.
+4. Bất đồng có bằng chứng, câu hỏi mở, phần thiếu và quyết định bị ảnh hưởng; điều cần Minh quyết.
+
+Đề xuất tiếp tục hoặc dừng phản biện, kèm lý do. Nếu không còn phản đối chưa xử lý ảnh hưởng tính đúng, phạm vi kết luận hoặc quyết định đang xin duyệt, đề xuất dừng; không che bất đồng bên kia còn giữ. Có thể thống nhất giới hạn khi thiếu bằng chứng; kết luận phụ thuộc vẫn OPEN. Minh quyết cuối. Hai agent đồng ý không thay bằng chứng khoa học; dừng phản biện không tự duyệt SPEC, đóng task hoặc mở test.
+
+Sau đó soạn prompt bàn giao cho agent đối phương: chép nguyên văn Prompt chung + đúng Khối công đoạn + Khối cổng hiện có trong docs/review-prompt.md, chỉ điền thông tin trung tính. Giữ vai trò; người làm nhận prompt đáp phản biện, người phản biện nhận prompt kiểm độc lập. Vẫn soạn khi đề xuất dừng để Minh chọn gửi hay dừng; không tự gửi.
+
+Công đoạn: người phản biện kiểm lại phản hồi và sửa.
+Tự soát yêu cầu và đầu ra gốc trước; sau đó đọc phản biện, phản hồi và các thay đổi được duyệt. Kiểm cả ý kiến phản bác reviewer; không mặc định phản hồi hoặc bản sửa đúng.
+Đối chiếu từng điểm với bằng chứng hiện tại, quyền sửa và hậu quả. Có điểm đúng nhưng chưa được Minh duyệt sửa thì ghi đúng trạng thái; không tự coi đã xử lý hoặc ép người làm sửa.
+Chỉ ghi bản phản biện lượt mới được Minh cho phép theo tasks/_MAU/REVIEW.md, hoặc trả lời trong chat. Giữ lịch sử, không ghi LOG/STATE hay sửa thay người làm. Nêu bất đồng còn lại và soạn prompt để người làm đáp.
+```
+- 29/11 — **Minh "Dừng, sang REVIEW-9".** Dừng phản biện phần PR #17 và bước 9 sau REVIEW-13 (không gửi REVIEW-14; prompt REVIEW-14 giữ ở LOG). Còn mở, không do phản biện giải quyết: nhóm xác nhận `ENV_<SVC>` và C0 (Ticket gồm file `writer-baseline`) trên 84 trước merge; hành vi sau lui chưa diễn tập; nhánh phục hồi DB (b) để mở; đường đọc ứng dụng Payment chưa kiểm. Kế tiếp: Codex REVIEW-9 cho runbook bản 4 và cặp DEMO/HOAN-TAC (prompt dưới).
+
+## Prompt cho Codex soát runbook bản 4 (REVIEW-9) — soạn 29/11, Minh chọn gửi hay không
+
+```text
+Bạn thực hiện một lượt đánh giá độc lập trong repo D:\RCA-flashticket.
+Đọc AGENTS.md trước. Giữ đúng vai trò và phạm vi đã được Minh duyệt.
+
+Thông tin lượt này:
+- Task hoặc đề xuất: T-076, tasks/T-076-pr17-otel-may-84/ (SPEC.md bản 6). Đầu ra: results/T-076/exp-app/runbook-online.md bản 4 (nháp, chưa chạy bước nào; Minh phải duyệt trước bước 10) và cặp commit lab DEMO/HOAN-TAC trên nhánh local t076-demo của repo lab.
+- Công đoạn: kiểm lại phản hồi của người làm và bản sửa runbook cho REVIEW-7 (bản 3, Minh duyệt sửa 28/11) và cho N3–N5 của tasks/T-077-don-lab-truoc-demo/REVIEW-2.md (Minh duyệt tách sang runbook 29/11), cùng các cập nhật bản 4 theo bước 9 (D1, D3, D5, D7, D8, §3.1 SHA DEMO/HOAN-TAC, ví dụ làm ấm ở B9) mà Minh cho làm 29/11 trong lúc REVIEW-11 chạy. Bản 3 xem git show 4ba7e52:results/T-076/exp-app/runbook-online.md; bản 4 là bản làm việc (chưa commit). Minh quyết 29/11 dừng phản biện phần PR #17/bước 9 và chuyển sang lượt này.
+- Gói/cổng: P9/P10, việc tích hợp ngoài G0–G4; không kèm khối trọng tâm cổng.
+- Người làm và người phản biện chính thức: người làm Claude, người phản biện Codex.
+- Tài liệu gốc: tasks/T-076-pr17-otel-may-84/{SPEC.md,LOG.md}; results/T-076/exp-app/runbook-online.md; results/T-076/exp-app/ban-ghim-demo.md; results/T-076/exp-app/buoc-9/ (gồm c5/, canh-bao-nhan-2.out, lab-eca2064-*.out); results/T-073/khai-truoc-e5.json, results/T-073/trien-khai-e5.md, results/T-073/e5/; results/T-070/don/q4/; results/T-077/README.md; docs/WHY.md (WHY-109, WHY-111, WHY-112, WHY-113); docs/DECISIONS.md (khối T-076 29/11); DT18, hướng dẫn của cô, MRP P9/P10.
+- Phản biện và phản hồi trước: tasks/T-076-pr17-otel-may-84/REVIEW-7.md (soát runbook; bảng phản hồi ở cuối); tasks/T-077-don-lab-truoc-demo/REVIEW.md, REVIEW-2.md (N3–N5; bảng phản hồi ở cuối); tasks/T-076-pr17-otel-may-84/REVIEW-11.md … REVIEW-13.md (lượt PR và bước 9, liên quan D1/D3 và bản ghim).
+- Code và kết quả liên quan: repo lab D:/Project/flashticket-rca-lab: origin/main @eca2064 (ba máy cùng commit này từ 29/11 04:56Z); nhánh local t076-demo (chưa push): DEMO 1bd83dc (cha eca2064), HOAN-TAC a7393bc (cha 1bd83dc) — git diff eca2064 1bd83dc, git diff 1bd83dc a7393bc, git diff eca2064 a7393bc; các file runbook dựa vào: rca/online/{orchestrator.py,g1_b.py,incidents.py,webhook_receiver.py}, rca/batch/sau_v082.py, observability/alert-receiver/{rca-webhook,bo-nhan-nhe}.compose.yaml, observability/grafana/{build_dashboards.py,provisioning/alerting/,dashboards/}, observability/compose.yaml, faults/injectors/docker/inject.py, load/controller/tai_linux.py, rca/lib/ledger_append.py; commit E5 81a9273, 1bb40ca để đối chiếu. Repo FlashTicket PR #17 @401a177 (bản demo t076b đang chạy trên exp-app). Chỉ đọc. Không vào máy 84, exp-app, obs, máy tải.
+- Phạm vi ghi được Minh cho phép trong lượt này: chỉ ghi tasks/T-076-pr17-otel-may-84/REVIEW-9.md (chưa có; số 9 dành cho lượt soát runbook-online.md bản cuối; theo mẫu tasks/_MAU/REVIEW.md). Không sửa file nào khác.
+
+Không sửa ngoài phạm vi trên, không commit. Chưa có quyền ghi rõ ràng thì chỉ đọc và trả lời trong chat. Giữ các bản lượt cũ. Không đọc dữ liệu khóa hoặc chạy thực nghiệm ngoài quyền được duyệt.
+
+Đọc nguồn và đầu ra gốc trước khi đọc kết luận các lượt phản biện/phản hồi. Lập nhận xét độc lập trước, không lấy tóm tắt trong LOG thay bằng chứng trên file thật.
+Nguồn đối chiếu: docs/STATE.md, SPEC và LOG nếu có; phần trực tiếp chi phối trong docs/MRP.md, docs/WHY.md, docs/DECISIONS.md, docs/LESSONS.md.
+Nguồn đề tài: docs/reference/sources/DT18-de-tai-va-nhiem-vu.md và docs/reference/sources/advisor-2026-09-23.md.
+
+Nhiệm vụ: tìm lỗi ảnh hưởng tới (1) tính đúng của lập luận, phương pháp hoặc kết quả,
+hoặc (2) độ khớp với DT18 và hướng dẫn của cô.
+Kiểm cụ thể: đầu ra có đạt "Tiêu chí xong" trong SPEC không; có ghi ra ngoài "Phạm vi ghi" không;
+số trong văn bản có khớp file kết quả không (chạy lại nếu rẻ và được phép); có nhãn nào lọt vào phương pháp không;
+có lựa chọn nào thiếu lý do trong docs/WHY.md không; có lặp sai lầm nào trong docs/LESSONS.md không.
+
+Bổ sung yêu cầu phản biện:
+1. Phân biệt yêu cầu của DT18/cô, quyết định của Minh, đề xuất và ứng viên. Đối chiếu các câu “chọn”, “sẽ”, “dùng để” với thời điểm bằng chứng phải có. Tìm trường hợp kế hoạch nói chọn sau thực nghiệm nhưng đã cam kết cơ chế trước đó.
+2. Kiểm lập luận trong WHY, không chỉ kiểm có mục “tại sao”. Tìm phương án đối lập giả và kết luận mạnh hơn bằng chứng. Khi nêu lỗi, xét cả đoạn có thể phản bác finding đó.
+3. Khi tính đúng phụ thuộc vào phương pháp hoặc benchmark được dẫn, đọc bài/code chính thức ở revision liên quan. Lần theo phần chọn đầu vào, tiền xử lý, dùng nhãn, xử lý ngoại lệ và lưu kết quả. Không mặc định code chính thức hoặc bản mới nhất cho kết quả hợp lệ.
+4. Lần theo thông tin đồ thị và nhãn từ đầu vào → đặc trưng → điểm bất thường → tập ứng viên → xếp hạng. Với đối chứng “không đồ thị”, xác định thông tin cấu trúc còn lại và phạm vi kết luận phép so sánh thực sự hỗ trợ.
+5. Phân biệt lỗi đã xảy ra, mâu thuẫn thiết kế và nguy cơ chưa kiểm. Không biến OPEN thành lỗi chỉ vì chưa hoàn thành công việc thuộc gói sau. Không yêu cầu làm xong P4 ngay tại G0.
+6. Mỗi finding ghi rõ bước chịu ảnh hưởng, bằng chứng, hậu quả và sửa tối thiểu. Không tìm cho đủ số lượng. Không đề xuất thêm quy trình, cổng hoặc phép kiểm “cho chắc”. Không chạy thực nghiệm mới hay mở dữ liệu khóa ngoài phạm vi được phép.
+7. Kiểm cả đạt SPEC và đạt phần mục tiêu nguồn. Nếu chỉ đạt một phần, nêu phần thiếu và quyết định phụ thuộc. Không dùng “chưa kiểm” làm căn cứ đã xác nhận hoặc “ngoài SPEC” để bỏ nghĩa vụ nghiên cứu. Không ép một nguyên nhân vào chỗ chưa biết.
+8. Với nhận định quan trọng, hỏi còn nguyên nhân khả thi nào khác giải thích kết quả và bằng chứng có phân xử được không. Trước khi dùng đầu ra cũ, kiểm hash theo manifest phù hợp; lệch thì dừng phần phụ thuộc và báo Minh. Số làm bằng chứng phải có đường dẫn và con trỏ JSON hoặc lệnh đã chạy kèm kết quả.
+9. Kiểm tuân thủ quy trình bằng việc thực tế: vai trò, quyền ghi và duyệt phạm vi; nguồn quyết định; tự kiểm; LOG/STATE/bàn giao theo nghĩa vụ của vai trò; tự đổi mục tiêu/tiêu chí/thiết kế; đề nghị chuyển bước khi thiếu căn cứ. Áp dụng luật và quyền có hiệu lực ở thời điểm việc được làm, không tự mở lại task đã đóng. Chỉ báo vi phạm có bằng chứng và ảnh hưởng cụ thể, không chỉ xác nhận đã đọc AGENTS.
+10. Sau tự soát, kiểm từng điểm và phản hồi các lượt trước: đúng / đúng một phần / sai / chưa kiểm được, với bằng chứng riêng. Không mặc nhiên đồng ý với bên nào. Nêu phạm vi lỗi rộng/hẹp hơn hoặc mặt trái của đề xuất sửa.
+11. Rà cả phần không được nêu trong LOG, báo cáo hay phản biện trước. Với mỗi bước dữ liệu đi qua (đọc → chuyển đổi → tính → chấm), hỏi quy ước của dữ liệu nguồn (giá trị đặc biệt, đơn vị, gốc, alias, rỗng) có được xử lý đúng không. Không coi phần không ai nêu là đã đúng.
+12. Một trạng thái xảy ra đồng loạt (100% lỗi, 100% không hỗ trợ, toàn hòa, toàn rỗng) là dấu hiệu cần lần tới đầu vào, không phải kết quả để diễn giải. Không dùng nó làm căn cứ thiết kế trước khi lần.
+13. Điểm cuối khớp số công bố, hay "chạy không lỗi", chưa chứng minh thành phần chạy đúng. Kiểm trung gian và phép kiểm không cần nhãn.
+14. Câu có "mọi", "đều", "không đổi", "trùng" phải nói rõ đại lượng và có lệnh đếm trên đủ đối tượng.
+15. Trước khi đề xuất sửa hoặc ghi vào một file dùng chung (code, script, tài liệu), kiểm file đó có bị ghim trong manifest, plan hoặc vân tay job nào không. Nêu rõ thao tác nào làm đổi hash và ảnh hưởng tới đâu.
+16. Kiểm tiêu chí so sánh hoặc chấp nhận được khai trước khi xem kết quả. Đổi tiêu chí sau khi xem phải khai là sửa sau.
+17. Với lượt chạy, tách lỗi hạ tầng và điều phối (tiến trình, nguồn điện, kết nối, giới hạn thời gian) khỏi lỗi phương pháp; lỗi hạ tầng không được ghi thành kết quả khoa học.
+18. Phản biện một kế hoạch thì kiểm cả đường thực thi thật: code có cho phép làm đúng như kế hoạch nói không (guard, thư mục, trạng thái đã khóa). Không chỉ kiểm lập luận trên giấy.
+19. Mỗi phần ghi "chưa xác định", "chưa phân xử", "chưa biết" hoặc OPEN phải kèm giải thích: vì sao chưa xác định được (thiếu dữ kiện gì, hay dữ liệu đã lưu không tách được các giải thích); các giải thích khả thi còn lại; bằng chứng hoặc phép phân tích nào phân xử được, trên dữ liệu nào, chi phí; kết luận nào phụ thuộc. Không dừng ở một câu "chưa xác định".
+20. Mỗi phần chờ Minh quyết phải kèm đề xuất của agent trong chính lượt đó: chọn gì, vì sao, mặt trái, phương án khác đã xét. Prompt bàn giao yêu cầu agent đối phương phản biện các đề xuất ấy. Đề xuất không thay quyết định của Minh.
+
+Không báo: chính tả, văn phong, đề xuất thêm quy trình, thêm phép kiểm "cho chắc".
+Nếu không có lỗi đáng kể, nói thẳng là không có. Không cần tìm cho đủ số lượng.
+
+Mỗi điểm: CHẶN hoặc KHÔNG CHẶN; chặn kết luận/quyết định nào; ở đâu; sai gì;
+bằng chứng (trích dẫn, số, phản ví dụ, lệnh đã chạy); hậu quả; đề xuất sửa tối thiểu hoặc bằng chứng còn thiếu.
+Tiếng Việt, câu ngắn.
+
+Cuối lượt báo:
+1. Đã làm gì.
+2. File đã thay đổi, hoặc không sửa file nào.
+3. Kiểm đã chạy và kết quả.
+4. Bất đồng có bằng chứng, câu hỏi mở, phần thiếu và quyết định bị ảnh hưởng; điều cần Minh quyết.
+
+Đề xuất tiếp tục hoặc dừng phản biện, kèm lý do. Nếu không còn phản đối chưa xử lý ảnh hưởng tính đúng, phạm vi kết luận hoặc quyết định đang xin duyệt, đề xuất dừng; không che bất đồng bên kia còn giữ. Có thể thống nhất giới hạn khi thiếu bằng chứng; kết luận phụ thuộc vẫn OPEN. Minh quyết cuối. Hai agent đồng ý không thay bằng chứng khoa học; dừng phản biện không tự duyệt SPEC, đóng task hoặc mở test.
+
+Sau đó soạn prompt bàn giao cho agent đối phương: chép nguyên văn Prompt chung + đúng Khối công đoạn + Khối cổng hiện có trong docs/review-prompt.md, chỉ điền thông tin trung tính. Giữ vai trò; người làm nhận prompt đáp phản biện, người phản biện nhận prompt kiểm độc lập. Vẫn soạn khi đề xuất dừng để Minh chọn gửi hay dừng; không tự gửi.
+
+Công đoạn: người phản biện kiểm lại phản hồi và sửa.
+Tự soát yêu cầu và đầu ra gốc trước; sau đó đọc phản biện, phản hồi và các thay đổi được duyệt. Kiểm cả ý kiến phản bác reviewer; không mặc định phản hồi hoặc bản sửa đúng.
+Đối chiếu từng điểm với bằng chứng hiện tại, quyền sửa và hậu quả. Có điểm đúng nhưng chưa được Minh duyệt sửa thì ghi đúng trạng thái; không tự coi đã xử lý hoặc ép người làm sửa.
+Chỉ ghi bản phản biện lượt mới được Minh cho phép theo tasks/_MAU/REVIEW.md, hoặc trả lời trong chat. Giữ lịch sử, không ghi LOG/STATE hay sửa thay người làm. Nêu bất đồng còn lại và soạn prompt để người làm đáp.
+```
+- 29/11 — **Phản hồi REVIEW-9 (Codex, runbook bản 4, R1–R8).** Minh dán tóm tắt của Codex trước khi người làm đọc bản đầy đủ. Kiểm trên code lab @`eca2064`: R2 (`tai_linux.py:296–298` chọn theo tên), R5 (`g1_b.py` hai chỉ mục ghi riêng; `orchestrator.py:175, 203`), R7 (`inject.py::trang_thai_sach` 283–300), R4 (SPEC dòng 81); R1, R3, R6, R8 là lỗi logic/thiếu bước của runbook, đọc thấy trên văn bản. Kết luận: R1–R8 đúng. Cặp DEMO/HOAN-TAC giữ nguyên (Codex xác nhận tái sinh dashboard 4/4 mỗi bên).
+- 29/11 — **Minh "Duyệt ghi và sửa"** (gói REVIEW-9). `results/T-076/exp-app/runbook-online.md` **bản 5** (nháp, chưa duyệt): A0 nhận hai commit trên obs; A1/C3 xuất chỉ đọc cấu hình Grafana trước/sau vào `demo-<L>/{truoc,sau}/`; A4/C2 shell mới + kiểm HEAD/sạch/quyền đọc trước restart; D4 gồm push `t076-demo`; D5 hạn bán tới hết tải + vé còn; D6 kiểm container tải; B8/B9/§5 dừng tải chỉ theo ID đã xác minh; B9.6 gọi `trang_thai_sach()` chỉ đọc + Toxiproxy; ví dụ làm ấm theo `endsAt` (03:00:41Z / 03:04:11Z); B10 `tag_tai`, đồng hồ app/obs, `docker events`; B13 làm sau B14 với bước 1 kiểm lượt hợp lệ (E5 §5), nhánh `trung_sha=false`, phủ V082 theo `dinh-chinh-e5-2.md` §1; C1b đối chiếu ba tập, kê theo service kỳ vọng, đồ thị `.json` + `.status.json`; §2 dự toán gồm B14 (~63,5/72/77 phút, ước lượng); §3.2, §6, §7 cập nhật. Mọi đường file và hàm được dẫn có ở `eca2064` hoặc repo này. `REVIEW-9.md` bảng phản hồi R1–R8 + N1 (điểm phụ).
+
+**Kết thúc lượt (29/11, đáp REVIEW-9):**
+1. Đã làm: kiểm R1–R8; sửa runbook thành bản 5; điền bảng REVIEW-9.
+2. File đã thay đổi: `results/T-076/exp-app/runbook-online.md`, `tasks/T-076-pr17-otel-may-84/REVIEW-9.md` (bảng), `docs/STATE.md`, LOG này. Chưa commit (cùng các file từ lượt REVIEW-11 trở đi). Không động máy nào.
+3. Kiểm đã chạy: đọc code lab nêu trên; kiểm tồn tại mọi đường file/hàm dẫn trong bản 5.
+4. Còn mở, cần Minh: Codex REVIEW-15 kiểm bản 5 (prompt dưới); sau đó Minh duyệt runbook (D4: §3, §3.2, SHA DEMO/HOAN-TAC, push `t076-demo`, khung ~80 phút ước lượng, cách dừng tải khi cần); điều kiện D2 (Minh kết luận về RCA trực tuyến); lịch diễn tập trước hạn bán 02/12 22:16:31Z; script chỉ đọc cho A2, C1b, B13 bước 1 viết sau khi duyệt.
+5. Bước tiếp theo chính xác: Minh gửi prompt dưới cho Codex (ghi `REVIEW-15.md`).
+6. Lệnh cuối: kiểm tồn tại đường file/hàm của bản 5 (không có lệnh máy).
+
+## Prompt cho Codex kiểm lại phản hồi và sửa REVIEW-9 (REVIEW-15, runbook bản 5) — soạn 29/11, Minh chọn gửi hay không
+
+```text
+Bạn thực hiện một lượt đánh giá độc lập trong repo D:\RCA-flashticket.
+Đọc AGENTS.md trước. Giữ đúng vai trò và phạm vi đã được Minh duyệt.
+
+Thông tin lượt này:
+- Task hoặc đề xuất: T-076, tasks/T-076-pr17-otel-may-84/ (SPEC.md bản 6). Đầu ra: results/T-076/exp-app/runbook-online.md bản 5 (nháp, chưa chạy bước nào; Minh phải duyệt trước bước 10) và cặp commit lab DEMO/HOAN-TAC trên nhánh local t076-demo.
+- Công đoạn: kiểm lại phản hồi của người làm và bản sửa runbook cho REVIEW-9 (R1–R8 và các điểm phụ ở bảng đối chiếu). Minh duyệt "Duyệt ghi và sửa" ngày 29/11 cho: runbook bản 5, bảng phản hồi REVIEW-9 (R1–R8, N1), mục LOG, dòng T-076 của STATE. Bản 4 xem bản làm việc trước sửa (LOG T-076 mục 04:56Z; nội dung bản 4 không commit riêng — so với git show 4ba7e52:results/T-076/exp-app/runbook-online.md là bản 3).
+- Gói/cổng: P9/P10, việc tích hợp ngoài G0–G4; không kèm khối trọng tâm cổng.
+- Người làm và người phản biện chính thức: người làm Claude, người phản biện Codex.
+- Tài liệu gốc: tasks/T-076-pr17-otel-may-84/{SPEC.md,LOG.md}; results/T-076/exp-app/runbook-online.md; results/T-076/exp-app/ban-ghim-demo.md; results/T-076/exp-app/buoc-9/ (gồm c5/); results/T-073/khai-truoc-e5.json, results/T-073/bang-o-e5.md, results/T-073/trien-khai-e5.md, results/T-073/e5/, results/T-073/dap-cx21/; results/T-070/don/q4/; results/T-077/{README.md,trien-khai.md}; docs/WHY.md (WHY-109, WHY-111–113); DT18, hướng dẫn của cô, MRP P9/P10.
+- Phản biện và phản hồi trước: tasks/T-076-pr17-otel-may-84/REVIEW-7.md, REVIEW-9.md (bảng phản hồi ở cuối); tasks/T-077-don-lab-truoc-demo/REVIEW.md, REVIEW-2.md; tasks/T-076-pr17-otel-may-84/REVIEW-11.md … REVIEW-13.md (lượt PR và bước 9).
+- Code và kết quả liên quan: repo lab D:/Project/flashticket-rca-lab: origin/main @eca2064; nhánh local t076-demo (chưa push): DEMO 1bd83dc, HOAN-TAC a7393bc; rca/online/{orchestrator.py,g1_b.py,incidents.py,check_core_input.py}, rca/batch/sau_v082.py, rca/lib/{service_graph.py,g1_export.py,ledger_append.py}, faults/injectors/docker/inject.py, load/controller/tai_linux.py, observability/{compose.yaml,alert-receiver/,grafana/}; repo này src/m1_ft/chay_ca.py. Chỉ đọc. Không vào máy 84, exp-app, obs, máy tải.
+- Phạm vi ghi được Minh cho phép trong lượt này: chỉ ghi tasks/T-076-pr17-otel-may-84/REVIEW-15.md (chưa có; số 14 đã dành cho prompt kiểm lại phần PR chưa gửi; theo mẫu tasks/_MAU/REVIEW.md). Không sửa file nào khác.
+
+Không sửa ngoài phạm vi trên, không commit. Chưa có quyền ghi rõ ràng thì chỉ đọc và trả lời trong chat. Giữ các bản lượt cũ. Không đọc dữ liệu khóa hoặc chạy thực nghiệm ngoài quyền được duyệt.
+
+Đọc nguồn và đầu ra gốc trước khi đọc kết luận các lượt phản biện/phản hồi. Lập nhận xét độc lập trước, không lấy tóm tắt trong LOG thay bằng chứng trên file thật.
+Nguồn đối chiếu: docs/STATE.md, SPEC và LOG nếu có; phần trực tiếp chi phối trong docs/MRP.md, docs/WHY.md, docs/DECISIONS.md, docs/LESSONS.md.
+Nguồn đề tài: docs/reference/sources/DT18-de-tai-va-nhiem-vu.md và docs/reference/sources/advisor-2026-09-23.md.
+
+Nhiệm vụ: tìm lỗi ảnh hưởng tới (1) tính đúng của lập luận, phương pháp hoặc kết quả,
+hoặc (2) độ khớp với DT18 và hướng dẫn của cô.
+Kiểm cụ thể: đầu ra có đạt "Tiêu chí xong" trong SPEC không; có ghi ra ngoài "Phạm vi ghi" không;
+số trong văn bản có khớp file kết quả không (chạy lại nếu rẻ và được phép); có nhãn nào lọt vào phương pháp không;
+có lựa chọn nào thiếu lý do trong docs/WHY.md không; có lặp sai lầm nào trong docs/LESSONS.md không.
+
+Bổ sung yêu cầu phản biện:
+1. Phân biệt yêu cầu của DT18/cô, quyết định của Minh, đề xuất và ứng viên. Đối chiếu các câu “chọn”, “sẽ”, “dùng để” với thời điểm bằng chứng phải có. Tìm trường hợp kế hoạch nói chọn sau thực nghiệm nhưng đã cam kết cơ chế trước đó.
+2. Kiểm lập luận trong WHY, không chỉ kiểm có mục “tại sao”. Tìm phương án đối lập giả và kết luận mạnh hơn bằng chứng. Khi nêu lỗi, xét cả đoạn có thể phản bác finding đó.
+3. Khi tính đúng phụ thuộc vào phương pháp hoặc benchmark được dẫn, đọc bài/code chính thức ở revision liên quan. Lần theo phần chọn đầu vào, tiền xử lý, dùng nhãn, xử lý ngoại lệ và lưu kết quả. Không mặc định code chính thức hoặc bản mới nhất cho kết quả hợp lệ.
+4. Lần theo thông tin đồ thị và nhãn từ đầu vào → đặc trưng → điểm bất thường → tập ứng viên → xếp hạng. Với đối chứng “không đồ thị”, xác định thông tin cấu trúc còn lại và phạm vi kết luận phép so sánh thực sự hỗ trợ.
+5. Phân biệt lỗi đã xảy ra, mâu thuẫn thiết kế và nguy cơ chưa kiểm. Không biến OPEN thành lỗi chỉ vì chưa hoàn thành công việc thuộc gói sau. Không yêu cầu làm xong P4 ngay tại G0.
+6. Mỗi finding ghi rõ bước chịu ảnh hưởng, bằng chứng, hậu quả và sửa tối thiểu. Không tìm cho đủ số lượng. Không đề xuất thêm quy trình, cổng hoặc phép kiểm “cho chắc”. Không chạy thực nghiệm mới hay mở dữ liệu khóa ngoài phạm vi được phép.
+7. Kiểm cả đạt SPEC và đạt phần mục tiêu nguồn. Nếu chỉ đạt một phần, nêu phần thiếu và quyết định phụ thuộc. Không dùng “chưa kiểm” làm căn cứ đã xác nhận hoặc “ngoài SPEC” để bỏ nghĩa vụ nghiên cứu. Không ép một nguyên nhân vào chỗ chưa biết.
+8. Với nhận định quan trọng, hỏi còn nguyên nhân khả thi nào khác giải thích kết quả và bằng chứng có phân xử được không. Trước khi dùng đầu ra cũ, kiểm hash theo manifest phù hợp; lệch thì dừng phần phụ thuộc và báo Minh. Số làm bằng chứng phải có đường dẫn và con trỏ JSON hoặc lệnh đã chạy kèm kết quả.
+9. Kiểm tuân thủ quy trình bằng việc thực tế: vai trò, quyền ghi và duyệt phạm vi; nguồn quyết định; tự kiểm; LOG/STATE/bàn giao theo nghĩa vụ của vai trò; tự đổi mục tiêu/tiêu chí/thiết kế; đề nghị chuyển bước khi thiếu căn cứ. Áp dụng luật và quyền có hiệu lực ở thời điểm việc được làm, không tự mở lại task đã đóng. Chỉ báo vi phạm có bằng chứng và ảnh hưởng cụ thể, không chỉ xác nhận đã đọc AGENTS.
+10. Sau tự soát, kiểm từng điểm và phản hồi các lượt trước: đúng / đúng một phần / sai / chưa kiểm được, với bằng chứng riêng. Không mặc nhiên đồng ý với bên nào. Nêu phạm vi lỗi rộng/hẹp hơn hoặc mặt trái của đề xuất sửa.
+11. Rà cả phần không được nêu trong LOG, báo cáo hay phản biện trước. Với mỗi bước dữ liệu đi qua (đọc → chuyển đổi → tính → chấm), hỏi quy ước của dữ liệu nguồn (giá trị đặc biệt, đơn vị, gốc, alias, rỗng) có được xử lý đúng không. Không coi phần không ai nêu là đã đúng.
+12. Một trạng thái xảy ra đồng loạt (100% lỗi, 100% không hỗ trợ, toàn hòa, toàn rỗng) là dấu hiệu cần lần tới đầu vào, không phải kết quả để diễn giải. Không dùng nó làm căn cứ thiết kế trước khi lần.
+13. Điểm cuối khớp số công bố, hay "chạy không lỗi", chưa chứng minh thành phần chạy đúng. Kiểm trung gian và phép kiểm không cần nhãn.
+14. Câu có "mọi", "đều", "không đổi", "trùng" phải nói rõ đại lượng và có lệnh đếm trên đủ đối tượng.
+15. Trước khi đề xuất sửa hoặc ghi vào một file dùng chung (code, script, tài liệu), kiểm file đó có bị ghim trong manifest, plan hoặc vân tay job nào không. Nêu rõ thao tác nào làm đổi hash và ảnh hưởng tới đâu.
+16. Kiểm tiêu chí so sánh hoặc chấp nhận được khai trước khi xem kết quả. Đổi tiêu chí sau khi xem phải khai là sửa sau.
+17. Với lượt chạy, tách lỗi hạ tầng và điều phối (tiến trình, nguồn điện, kết nối, giới hạn thời gian) khỏi lỗi phương pháp; lỗi hạ tầng không được ghi thành kết quả khoa học.
+18. Phản biện một kế hoạch thì kiểm cả đường thực thi thật: code có cho phép làm đúng như kế hoạch nói không (guard, thư mục, trạng thái đã khóa). Không chỉ kiểm lập luận trên giấy.
+19. Mỗi phần ghi "chưa xác định", "chưa phân xử", "chưa biết" hoặc OPEN phải kèm giải thích: vì sao chưa xác định được (thiếu dữ kiện gì, hay dữ liệu đã lưu không tách được các giải thích); các giải thích khả thi còn lại; bằng chứng hoặc phép phân tích nào phân xử được, trên dữ liệu nào, chi phí; kết luận nào phụ thuộc. Không dừng ở một câu "chưa xác định".
+20. Mỗi phần chờ Minh quyết phải kèm đề xuất của agent trong chính lượt đó: chọn gì, vì sao, mặt trái, phương án khác đã xét. Prompt bàn giao yêu cầu agent đối phương phản biện các đề xuất ấy. Đề xuất không thay quyết định của Minh.
+
+Không báo: chính tả, văn phong, đề xuất thêm quy trình, thêm phép kiểm "cho chắc".
+Nếu không có lỗi đáng kể, nói thẳng là không có. Không cần tìm cho đủ số lượng.
+
+Mỗi điểm: CHẶN hoặc KHÔNG CHẶN; chặn kết luận/quyết định nào; ở đâu; sai gì;
+bằng chứng (trích dẫn, số, phản ví dụ, lệnh đã chạy); hậu quả; đề xuất sửa tối thiểu hoặc bằng chứng còn thiếu.
+Tiếng Việt, câu ngắn.
+
+Cuối lượt báo:
+1. Đã làm gì.
+2. File đã thay đổi, hoặc không sửa file nào.
+3. Kiểm đã chạy và kết quả.
+4. Bất đồng có bằng chứng, câu hỏi mở, phần thiếu và quyết định bị ảnh hưởng; điều cần Minh quyết.
+
+Đề xuất tiếp tục hoặc dừng phản biện, kèm lý do. Nếu không còn phản đối chưa xử lý ảnh hưởng tính đúng, phạm vi kết luận hoặc quyết định đang xin duyệt, đề xuất dừng; không che bất đồng bên kia còn giữ. Có thể thống nhất giới hạn khi thiếu bằng chứng; kết luận phụ thuộc vẫn OPEN. Minh quyết cuối. Hai agent đồng ý không thay bằng chứng khoa học; dừng phản biện không tự duyệt SPEC, đóng task hoặc mở test.
+
+Sau đó soạn prompt bàn giao cho agent đối phương: chép nguyên văn Prompt chung + đúng Khối công đoạn + Khối cổng hiện có trong docs/review-prompt.md, chỉ điền thông tin trung tính. Giữ vai trò; người làm nhận prompt đáp phản biện, người phản biện nhận prompt kiểm độc lập. Vẫn soạn khi đề xuất dừng để Minh chọn gửi hay dừng; không tự gửi.
+
+Công đoạn: người phản biện kiểm lại phản hồi và sửa.
+Tự soát yêu cầu và đầu ra gốc trước; sau đó đọc phản biện, phản hồi và các thay đổi được duyệt. Kiểm cả ý kiến phản bác reviewer; không mặc định phản hồi hoặc bản sửa đúng.
+Đối chiếu từng điểm với bằng chứng hiện tại, quyền sửa và hậu quả. Có điểm đúng nhưng chưa được Minh duyệt sửa thì ghi đúng trạng thái; không tự coi đã xử lý hoặc ép người làm sửa.
+Chỉ ghi bản phản biện lượt mới được Minh cho phép theo tasks/_MAU/REVIEW.md, hoặc trả lời trong chat. Giữ lịch sử, không ghi LOG/STATE hay sửa thay người làm. Nêu bất đồng còn lại và soạn prompt để người làm đáp.
+```
+- 29/11 — **Phản hồi REVIEW-15 (Codex, runbook bản 5, R1–R7).** Minh dán tóm tắt của Codex trước khi người làm đọc bản đầy đủ; phần tự soát không độc lập. Kiểm trên code lab @`eca2064`: R1 (`inject.py:21, 53, 283–300`), R3 (`orchestrator.py:177–206`), R6 (`orchestrator.py:64–67, 221`; trường file sự cố đọc từ E5 `results/T-073/e5/su-co/bbc0a6d44f.json`), R7 (`tai_linux.py:303–325`), cấu trúc chỉ mục (`g1_b.py:191–198`); R2, R4, R5 là lỗi phạm vi/logic của văn bản. Kết luận R1–R7 đúng, điểm phụ đúng. Cặp DEMO/HOAN-TAC giữ.
+- 29/11 — **Minh "Duyệt ghi và sửa"** (gói REVIEW-15). `results/T-076/exp-app/runbook-online.md` **bản 6** (nháp, chưa duyệt): B9.6 đọc trực tiếp từng nguồn kèm mã thoát, bỏ `trang_thai_sach()`; A2 ghi ba tập, C1b so cùng phạm vi "mới trong lần phát" và báo mã cũ biến mất; §5 và B13 thống nhất quyết định lặp theo `bang-o-e5.md` §5, thêm nhánh lỗi P7 đã nhận diện; B13 định vị gián đoạn bằng `docker events`/log có giờ, đối chiếu bộ nhận theo luật và `startsAt`, t̂ = `t_hat` của sự cố; mọi lệnh git có `git -C /opt/flashticket-rca`, `stat` ghép gốc lab; A7/B11 đọc `su-co/<mã>.json`; B10 luôn đo lệch NTP; thêm dòng §5 cho B14 lỗi; D10, §3 thống nhất ~80 phút ước lượng; §3.1 câu so E5. `REVIEW-15.md` bảng phản hồi R1–R7 + N1.
+
+**Kết thúc lượt (29/11, đáp REVIEW-15):**
+1. Đã làm: kiểm R1–R7 trên code; sửa runbook thành bản 6; điền bảng REVIEW-15.
+2. File đã thay đổi: `results/T-076/exp-app/runbook-online.md`, `tasks/T-076-pr17-otel-may-84/REVIEW-15.md` (bảng), `docs/STATE.md`, LOG này. Chưa commit (cùng các file từ lượt REVIEW-11). Không động máy nào.
+3. Kiểm đã chạy: đọc code lab nêu trên; grep mọi lệnh git trong runbook đều có `-C` (trừ lệnh mô tả chạy trên laptop ở §3.1); tìm còn chữ "75 phút" (không còn).
+4. Còn mở, cần Minh: Codex REVIEW-16 kiểm bản 6 (prompt dưới); sau đó Minh duyệt runbook (D4, D10), D2, lịch diễn tập trước hạn bán 02/12 22:16:31Z; script chỉ đọc cho A2, B9.6, C1b, B13 bước 1 viết sau khi duyệt.
+5. Bước tiếp theo chính xác: Minh gửi prompt dưới cho Codex (ghi `REVIEW-16.md`).
+6. Lệnh cuối: grep kiểm `git -C` trong runbook (không có lệnh máy).
+
+## Prompt cho Codex kiểm lại phản hồi và sửa REVIEW-15 (REVIEW-16, runbook bản 6) — soạn 29/11, Minh chọn gửi hay không
+
+```text
+Bạn thực hiện một lượt đánh giá độc lập trong repo D:\RCA-flashticket.
+Đọc AGENTS.md trước. Giữ đúng vai trò và phạm vi đã được Minh duyệt.
+
+Thông tin lượt này:
+- Task hoặc đề xuất: T-076, tasks/T-076-pr17-otel-may-84/ (SPEC.md bản 6). Đầu ra: results/T-076/exp-app/runbook-online.md bản 6 (nháp, chưa chạy bước nào; Minh phải duyệt trước bước 10) và cặp commit lab DEMO/HOAN-TAC trên nhánh local t076-demo.
+- Công đoạn: kiểm lại phản hồi của người làm và bản sửa runbook cho REVIEW-15 (R1–R7 và điểm phụ). Minh duyệt "Duyệt ghi và sửa" ngày 29/11 cho: runbook bản 6, bảng phản hồi REVIEW-15 (R1–R7, N1), mục LOG, dòng T-076 của STATE. Bản 5 không commit riêng: so với blob bản 5 mà REVIEW-15 ghi (`728d2325a`) nếu còn trong object store, hoặc với các đoạn cũ được trích trong bảng phản hồi REVIEW-15 và LOG.
+- Gói/cổng: P9/P10, việc tích hợp ngoài G0–G4; không kèm khối trọng tâm cổng.
+- Người làm và người phản biện chính thức: người làm Claude, người phản biện Codex.
+- Tài liệu gốc: tasks/T-076-pr17-otel-may-84/{SPEC.md,LOG.md}; results/T-076/exp-app/runbook-online.md; results/T-076/exp-app/ban-ghim-demo.md; results/T-076/exp-app/buoc-9/ (gồm c5/); results/T-073/khai-truoc-e5.json, results/T-073/bang-o-e5.md, results/T-073/trien-khai-e5.md, results/T-073/e5/ (gồm su-co/, s48-dieu-phoi.txt), results/T-073/dap-cx21/; results/T-070/don/q4/; results/T-077/{README.md,trien-khai.md}; docs/WHY.md (WHY-109, WHY-111–113); DT18, hướng dẫn của cô, MRP P9/P10.
+- Phản biện và phản hồi trước: tasks/T-076-pr17-otel-may-84/REVIEW-7.md, REVIEW-9.md, REVIEW-15.md (bảng phản hồi ở cuối); tasks/T-077-don-lab-truoc-demo/REVIEW.md, REVIEW-2.md; tasks/T-076-pr17-otel-may-84/REVIEW-11.md … REVIEW-13.md (lượt PR và bước 9).
+- Code và kết quả liên quan: repo lab D:/Project/flashticket-rca-lab: origin/main @eca2064; nhánh local t076-demo (chưa push): DEMO 1bd83dc, HOAN-TAC a7393bc; rca/online/{orchestrator.py,g1_b.py,incidents.py,check_core_input.py}, rca/batch/sau_v082.py, rca/lib/{service_graph.py,g1_export.py,ledger_append.py}, faults/injectors/docker/inject.py, load/controller/tai_linux.py, observability/{compose.yaml,alert-receiver/,grafana/}; repo này src/m1_ft/chay_ca.py. Chỉ đọc. Không vào máy 84, exp-app, obs, máy tải.
+- Phạm vi ghi được Minh cho phép trong lượt này: chỉ ghi tasks/T-076-pr17-otel-may-84/REVIEW-16.md (chưa có; theo mẫu tasks/_MAU/REVIEW.md). Không sửa file nào khác.
+
+Không sửa ngoài phạm vi trên, không commit. Chưa có quyền ghi rõ ràng thì chỉ đọc và trả lời trong chat. Giữ các bản lượt cũ. Không đọc dữ liệu khóa hoặc chạy thực nghiệm ngoài quyền được duyệt.
+
+Đọc nguồn và đầu ra gốc trước khi đọc kết luận các lượt phản biện/phản hồi. Lập nhận xét độc lập trước, không lấy tóm tắt trong LOG thay bằng chứng trên file thật.
+Nguồn đối chiếu: docs/STATE.md, SPEC và LOG nếu có; phần trực tiếp chi phối trong docs/MRP.md, docs/WHY.md, docs/DECISIONS.md, docs/LESSONS.md.
+Nguồn đề tài: docs/reference/sources/DT18-de-tai-va-nhiem-vu.md và docs/reference/sources/advisor-2026-09-23.md.
+
+Nhiệm vụ: tìm lỗi ảnh hưởng tới (1) tính đúng của lập luận, phương pháp hoặc kết quả,
+hoặc (2) độ khớp với DT18 và hướng dẫn của cô.
+Kiểm cụ thể: đầu ra có đạt "Tiêu chí xong" trong SPEC không; có ghi ra ngoài "Phạm vi ghi" không;
+số trong văn bản có khớp file kết quả không (chạy lại nếu rẻ và được phép); có nhãn nào lọt vào phương pháp không;
+có lựa chọn nào thiếu lý do trong docs/WHY.md không; có lặp sai lầm nào trong docs/LESSONS.md không.
+
+Bổ sung yêu cầu phản biện:
+1. Phân biệt yêu cầu của DT18/cô, quyết định của Minh, đề xuất và ứng viên. Đối chiếu các câu “chọn”, “sẽ”, “dùng để” với thời điểm bằng chứng phải có. Tìm trường hợp kế hoạch nói chọn sau thực nghiệm nhưng đã cam kết cơ chế trước đó.
+2. Kiểm lập luận trong WHY, không chỉ kiểm có mục “tại sao”. Tìm phương án đối lập giả và kết luận mạnh hơn bằng chứng. Khi nêu lỗi, xét cả đoạn có thể phản bác finding đó.
+3. Khi tính đúng phụ thuộc vào phương pháp hoặc benchmark được dẫn, đọc bài/code chính thức ở revision liên quan. Lần theo phần chọn đầu vào, tiền xử lý, dùng nhãn, xử lý ngoại lệ và lưu kết quả. Không mặc định code chính thức hoặc bản mới nhất cho kết quả hợp lệ.
+4. Lần theo thông tin đồ thị và nhãn từ đầu vào → đặc trưng → điểm bất thường → tập ứng viên → xếp hạng. Với đối chứng “không đồ thị”, xác định thông tin cấu trúc còn lại và phạm vi kết luận phép so sánh thực sự hỗ trợ.
+5. Phân biệt lỗi đã xảy ra, mâu thuẫn thiết kế và nguy cơ chưa kiểm. Không biến OPEN thành lỗi chỉ vì chưa hoàn thành công việc thuộc gói sau. Không yêu cầu làm xong P4 ngay tại G0.
+6. Mỗi finding ghi rõ bước chịu ảnh hưởng, bằng chứng, hậu quả và sửa tối thiểu. Không tìm cho đủ số lượng. Không đề xuất thêm quy trình, cổng hoặc phép kiểm “cho chắc”. Không chạy thực nghiệm mới hay mở dữ liệu khóa ngoài phạm vi được phép.
+7. Kiểm cả đạt SPEC và đạt phần mục tiêu nguồn. Nếu chỉ đạt một phần, nêu phần thiếu và quyết định phụ thuộc. Không dùng “chưa kiểm” làm căn cứ đã xác nhận hoặc “ngoài SPEC” để bỏ nghĩa vụ nghiên cứu. Không ép một nguyên nhân vào chỗ chưa biết.
+8. Với nhận định quan trọng, hỏi còn nguyên nhân khả thi nào khác giải thích kết quả và bằng chứng có phân xử được không. Trước khi dùng đầu ra cũ, kiểm hash theo manifest phù hợp; lệch thì dừng phần phụ thuộc và báo Minh. Số làm bằng chứng phải có đường dẫn và con trỏ JSON hoặc lệnh đã chạy kèm kết quả.
+9. Kiểm tuân thủ quy trình bằng việc thực tế: vai trò, quyền ghi và duyệt phạm vi; nguồn quyết định; tự kiểm; LOG/STATE/bàn giao theo nghĩa vụ của vai trò; tự đổi mục tiêu/tiêu chí/thiết kế; đề nghị chuyển bước khi thiếu căn cứ. Áp dụng luật và quyền có hiệu lực ở thời điểm việc được làm, không tự mở lại task đã đóng. Chỉ báo vi phạm có bằng chứng và ảnh hưởng cụ thể, không chỉ xác nhận đã đọc AGENTS.
+10. Sau tự soát, kiểm từng điểm và phản hồi các lượt trước: đúng / đúng một phần / sai / chưa kiểm được, với bằng chứng riêng. Không mặc nhiên đồng ý với bên nào. Nêu phạm vi lỗi rộng/hẹp hơn hoặc mặt trái của đề xuất sửa.
+11. Rà cả phần không được nêu trong LOG, báo cáo hay phản biện trước. Với mỗi bước dữ liệu đi qua (đọc → chuyển đổi → tính → chấm), hỏi quy ước của dữ liệu nguồn (giá trị đặc biệt, đơn vị, gốc, alias, rỗng) có được xử lý đúng không. Không coi phần không ai nêu là đã đúng.
+12. Một trạng thái xảy ra đồng loạt (100% lỗi, 100% không hỗ trợ, toàn hòa, toàn rỗng) là dấu hiệu cần lần tới đầu vào, không phải kết quả để diễn giải. Không dùng nó làm căn cứ thiết kế trước khi lần.
+13. Điểm cuối khớp số công bố, hay "chạy không lỗi", chưa chứng minh thành phần chạy đúng. Kiểm trung gian và phép kiểm không cần nhãn.
+14. Câu có "mọi", "đều", "không đổi", "trùng" phải nói rõ đại lượng và có lệnh đếm trên đủ đối tượng.
+15. Trước khi đề xuất sửa hoặc ghi vào một file dùng chung (code, script, tài liệu), kiểm file đó có bị ghim trong manifest, plan hoặc vân tay job nào không. Nêu rõ thao tác nào làm đổi hash và ảnh hưởng tới đâu.
+16. Kiểm tiêu chí so sánh hoặc chấp nhận được khai trước khi xem kết quả. Đổi tiêu chí sau khi xem phải khai là sửa sau.
+17. Với lượt chạy, tách lỗi hạ tầng và điều phối (tiến trình, nguồn điện, kết nối, giới hạn thời gian) khỏi lỗi phương pháp; lỗi hạ tầng không được ghi thành kết quả khoa học.
+18. Phản biện một kế hoạch thì kiểm cả đường thực thi thật: code có cho phép làm đúng như kế hoạch nói không (guard, thư mục, trạng thái đã khóa). Không chỉ kiểm lập luận trên giấy.
+19. Mỗi phần ghi "chưa xác định", "chưa phân xử", "chưa biết" hoặc OPEN phải kèm giải thích: vì sao chưa xác định được (thiếu dữ kiện gì, hay dữ liệu đã lưu không tách được các giải thích); các giải thích khả thi còn lại; bằng chứng hoặc phép phân tích nào phân xử được, trên dữ liệu nào, chi phí; kết luận nào phụ thuộc. Không dừng ở một câu "chưa xác định".
+20. Mỗi phần chờ Minh quyết phải kèm đề xuất của agent trong chính lượt đó: chọn gì, vì sao, mặt trái, phương án khác đã xét. Prompt bàn giao yêu cầu agent đối phương phản biện các đề xuất ấy. Đề xuất không thay quyết định của Minh.
+
+Không báo: chính tả, văn phong, đề xuất thêm quy trình, thêm phép kiểm "cho chắc".
+Nếu không có lỗi đáng kể, nói thẳng là không có. Không cần tìm cho đủ số lượng.
+
+Mỗi điểm: CHẶN hoặc KHÔNG CHẶN; chặn kết luận/quyết định nào; ở đâu; sai gì;
+bằng chứng (trích dẫn, số, phản ví dụ, lệnh đã chạy); hậu quả; đề xuất sửa tối thiểu hoặc bằng chứng còn thiếu.
+Tiếng Việt, câu ngắn.
+
+Cuối lượt báo:
+1. Đã làm gì.
+2. File đã thay đổi, hoặc không sửa file nào.
+3. Kiểm đã chạy và kết quả.
+4. Bất đồng có bằng chứng, câu hỏi mở, phần thiếu và quyết định bị ảnh hưởng; điều cần Minh quyết.
+
+Đề xuất tiếp tục hoặc dừng phản biện, kèm lý do. Nếu không còn phản đối chưa xử lý ảnh hưởng tính đúng, phạm vi kết luận hoặc quyết định đang xin duyệt, đề xuất dừng; không che bất đồng bên kia còn giữ. Có thể thống nhất giới hạn khi thiếu bằng chứng; kết luận phụ thuộc vẫn OPEN. Minh quyết cuối. Hai agent đồng ý không thay bằng chứng khoa học; dừng phản biện không tự duyệt SPEC, đóng task hoặc mở test.
+
+Sau đó soạn prompt bàn giao cho agent đối phương: chép nguyên văn Prompt chung + đúng Khối công đoạn + Khối cổng hiện có trong docs/review-prompt.md, chỉ điền thông tin trung tính. Giữ vai trò; người làm nhận prompt đáp phản biện, người phản biện nhận prompt kiểm độc lập. Vẫn soạn khi đề xuất dừng để Minh chọn gửi hay dừng; không tự gửi.
+
+Công đoạn: người phản biện kiểm lại phản hồi và sửa.
+Tự soát yêu cầu và đầu ra gốc trước; sau đó đọc phản biện, phản hồi và các thay đổi được duyệt. Kiểm cả ý kiến phản bác reviewer; không mặc định phản hồi hoặc bản sửa đúng.
+Đối chiếu từng điểm với bằng chứng hiện tại, quyền sửa và hậu quả. Có điểm đúng nhưng chưa được Minh duyệt sửa thì ghi đúng trạng thái; không tự coi đã xử lý hoặc ép người làm sửa.
+Chỉ ghi bản phản biện lượt mới được Minh cho phép theo tasks/_MAU/REVIEW.md, hoặc trả lời trong chat. Giữ lịch sử, không ghi LOG/STATE hay sửa thay người làm. Nêu bất đồng còn lại và soạn prompt để người làm đáp.
+```
+- 29/11 — **Phản hồi REVIEW-16 (Codex, runbook bản 6, R1–R5).** Minh dán tóm tắt của Codex trước khi người làm đọc bản đầy đủ. Kiểm trên code lab @`eca2064`: `orchestrator.py:159–176, 223–226, 243–246`, `inject.py:313–322`; tính lại 753,55 s trên ca E5 `bbc0a6d44f`. Kết luận R1–R5 đúng. Người làm đề xuất đổi cách làm (Luật cứng 12): chuyển các phép kiểm dễ sai sang script có kiểm thử thay vì chỉ sửa văn bản.
+- 29/11 — **Minh "Sửa và viết script".** (1) `results/T-076/exp-app/kiem/kiem_demo.py` (chỉ đọc, chạy qua stdin; lệnh con `chup`, `so-chup`, `sach`, `dieu-phoi`, `tim-test`, `g1-a2`, `g1-c1b`, `bo-nhan`; mã thoát 0/1/2) và `test_kiem_demo.py` (21 ca: dữ liệu E5 `results/T-073/e5/su-co/` + ca giả) — `py -3 -B -m unittest results/T-076/exp-app/kiem/test_kiem_demo.py`: **21/21 đạt**. (2) Chạy thử chỉ đọc trên máy thật, đầu ra `results/T-076/exp-app/kiem/thu-tren-may/`: `sach` (app) `sach`; `chup` obs 6, app 14 container; `g1-a2` trên bộ `dev` ba bản (`p7` 28, `V082-V066+H8a` 53, `V071-V041+H8a` 28; ba tập khớp); `bo-nhan` cửa sổ bước 9 (thiếu spool) → phát hiện script báo "lệch" thay vì "chưa xác minh" → sửa (thiếu thư mục spool = mã 2), thêm kiểm thử; `bo-nhan-buoc9.json` là đầu ra của bản trước sửa, giữ lại. (3) `results/T-076/exp-app/runbook-online.md` **bản 7**: §4 cách chạy script; A1/A4/B14 `chup`, B13 `so-chup`; A7 ghi PID + `tim-test` (mở ca hoặc ghép) + `dieu-phoi`; B9.3 `dieu-phoi`; B9.6 `sach` (lease ba trạng thái); B13 bước 1 tách hạ tầng loại (i)/(ii) theo E5 §5, `bo-nhan`, quy tắc stage thử lại (**chờ Minh xác nhận ở D4**: đề xuất áp tiêu chí khóa — trượt nếu không phải hạ tầng); C1 xử lý tiến trình chết; C1b `g1-c1b`; C5 `verify` + xác nhận bằng `sach`; §6, §7. (4) `REVIEW-16.md` bảng phản hồi R1–R5 + N1.
+
+**Kết thúc lượt (29/11, đáp REVIEW-16):**
+1. Đã làm: kiểm R1–R5; viết script + kiểm thử; chạy thử chỉ đọc trên obs/app; sửa runbook thành bản 7; điền bảng REVIEW-16.
+2. File đã thay đổi: `results/T-076/exp-app/kiem/` (mới: `kiem_demo.py`, `test_kiem_demo.py`, `thu-tren-may/`), `results/T-076/exp-app/runbook-online.md`, `tasks/T-076-pr17-otel-may-84/REVIEW-16.md` (bảng), `docs/STATE.md`, LOG này. Chưa commit (cùng các file từ lượt REVIEW-11). Trên máy: chỉ chạy lệnh đọc (không ghi file).
+3. Kiểm đã chạy: 21/21 kiểm thử cục bộ; 7 lần chạy thật chỉ đọc nêu trên.
+4. Còn mở, cần Minh: quy tắc stage thử lại (đề xuất: tiêu chí khóa); Codex REVIEW-17 (prompt dưới); D4 (§3, §3.2, SHA DEMO/HOAN-TAC, push `t076-demo`, cách dừng tải), D10 (~80 phút ước lượng), D2; lịch diễn tập trước hạn bán 02/12 22:16:31Z. `dieu-phoi`, `tim-test`, `g1-c1b` mới kiểm trên dữ liệu đã lưu và ca giả, chưa có lượt thật.
+5. Bước tiếp theo chính xác: Minh gửi prompt dưới cho Codex (ghi `REVIEW-17.md`).
+6. Lệnh cuối: `py -3 -B -m unittest results/T-076/exp-app/kiem/test_kiem_demo.py` (21/21 OK).
+
+## Prompt cho Codex kiểm lại phản hồi và sửa REVIEW-16 (REVIEW-17, runbook bản 7 + script) — soạn 29/11, Minh chọn gửi hay không
+
+```text
+Bạn thực hiện một lượt đánh giá độc lập trong repo D:\RCA-flashticket.
+Đọc AGENTS.md trước. Giữ đúng vai trò và phạm vi đã được Minh duyệt.
+
+Thông tin lượt này:
+- Task hoặc đề xuất: T-076, tasks/T-076-pr17-otel-may-84/ (SPEC.md bản 6). Đầu ra: results/T-076/exp-app/runbook-online.md bản 7 (nháp, chưa chạy bước nào; Minh phải duyệt trước bước 10), script chỉ đọc results/T-076/exp-app/kiem/kiem_demo.py và kiểm thử results/T-076/exp-app/kiem/test_kiem_demo.py, đầu ra chạy thử chỉ đọc results/T-076/exp-app/kiem/thu-tren-may/, cặp commit lab DEMO/HOAN-TAC trên nhánh local t076-demo.
+- Công đoạn: kiểm lại phản hồi của người làm và bản sửa cho REVIEW-16 (R1–R5 và điểm phụ). Minh chọn "Sửa và viết script" ngày 29/11: sửa runbook thành bản 7 và chuyển các phép kiểm dễ sai sang script chỉ đọc có kiểm thử; bảng phản hồi REVIEW-16 (R1–R5, N1), mục LOG, dòng T-076 của STATE. Quy tắc stage thử lại ở B13 ghi là đề xuất chờ Minh xác nhận ở D4. Bản 6 so với blob `32862c9a4` mà REVIEW-16 ghi.
+- Gói/cổng: P9/P10, việc tích hợp ngoài G0–G4; không kèm khối trọng tâm cổng.
+- Người làm và người phản biện chính thức: người làm Claude, người phản biện Codex.
+- Tài liệu gốc: tasks/T-076-pr17-otel-may-84/{SPEC.md,LOG.md}; results/T-076/exp-app/runbook-online.md; results/T-076/exp-app/kiem/; results/T-076/exp-app/ban-ghim-demo.md; results/T-076/exp-app/buoc-9/; results/T-073/khai-truoc-e5.json, results/T-073/bang-o-e5.md, results/T-073/e5/ (gồm su-co/, luot/, hoan-tac/); results/T-070/don/q4/; results/T-077/{README.md,trien-khai.md}; docs/WHY.md (WHY-109, WHY-111–113); DT18, hướng dẫn của cô, MRP P9/P10.
+- Phản biện và phản hồi trước: tasks/T-076-pr17-otel-may-84/REVIEW-7.md, REVIEW-9.md, REVIEW-15.md, REVIEW-16.md (bảng phản hồi ở cuối); tasks/T-077-don-lab-truoc-demo/REVIEW.md, REVIEW-2.md; tasks/T-076-pr17-otel-may-84/REVIEW-11.md … REVIEW-13.md (lượt PR và bước 9).
+- Code và kết quả liên quan: repo lab D:/Project/flashticket-rca-lab: origin/main @eca2064; nhánh local t076-demo (chưa push): DEMO 1bd83dc, HOAN-TAC a7393bc; rca/online/{orchestrator.py,g1_b.py,incidents.py,webhook_receiver.py}, rca/batch/sau_v082.py, rca/lib/{service_graph.py,g1_export.py}, faults/injectors/docker/inject.py, load/controller/tai_linux.py. Kiểm thử chạy được trên laptop: `py -3 -B -m unittest results/T-076/exp-app/kiem/test_kiem_demo.py` (từ gốc repo này). Chỉ đọc. Không vào máy 84, exp-app, obs, máy tải.
+- Phạm vi ghi được Minh cho phép trong lượt này: chỉ ghi tasks/T-076-pr17-otel-may-84/REVIEW-17.md (chưa có; theo mẫu tasks/_MAU/REVIEW.md). Không sửa file nào khác.
+
+Không sửa ngoài phạm vi trên, không commit. Chưa có quyền ghi rõ ràng thì chỉ đọc và trả lời trong chat. Giữ các bản lượt cũ. Không đọc dữ liệu khóa hoặc chạy thực nghiệm ngoài quyền được duyệt.
+
+Đọc nguồn và đầu ra gốc trước khi đọc kết luận các lượt phản biện/phản hồi. Lập nhận xét độc lập trước, không lấy tóm tắt trong LOG thay bằng chứng trên file thật.
+Nguồn đối chiếu: docs/STATE.md, SPEC và LOG nếu có; phần trực tiếp chi phối trong docs/MRP.md, docs/WHY.md, docs/DECISIONS.md, docs/LESSONS.md.
+Nguồn đề tài: docs/reference/sources/DT18-de-tai-va-nhiem-vu.md và docs/reference/sources/advisor-2026-09-23.md.
+
+Nhiệm vụ: tìm lỗi ảnh hưởng tới (1) tính đúng của lập luận, phương pháp hoặc kết quả,
+hoặc (2) độ khớp với DT18 và hướng dẫn của cô.
+Kiểm cụ thể: đầu ra có đạt "Tiêu chí xong" trong SPEC không; có ghi ra ngoài "Phạm vi ghi" không;
+số trong văn bản có khớp file kết quả không (chạy lại nếu rẻ và được phép); có nhãn nào lọt vào phương pháp không;
+có lựa chọn nào thiếu lý do trong docs/WHY.md không; có lặp sai lầm nào trong docs/LESSONS.md không.
+
+Bổ sung yêu cầu phản biện:
+1. Phân biệt yêu cầu của DT18/cô, quyết định của Minh, đề xuất và ứng viên. Đối chiếu các câu “chọn”, “sẽ”, “dùng để” với thời điểm bằng chứng phải có. Tìm trường hợp kế hoạch nói chọn sau thực nghiệm nhưng đã cam kết cơ chế trước đó.
+2. Kiểm lập luận trong WHY, không chỉ kiểm có mục “tại sao”. Tìm phương án đối lập giả và kết luận mạnh hơn bằng chứng. Khi nêu lỗi, xét cả đoạn có thể phản bác finding đó.
+3. Khi tính đúng phụ thuộc vào phương pháp hoặc benchmark được dẫn, đọc bài/code chính thức ở revision liên quan. Lần theo phần chọn đầu vào, tiền xử lý, dùng nhãn, xử lý ngoại lệ và lưu kết quả. Không mặc định code chính thức hoặc bản mới nhất cho kết quả hợp lệ.
+4. Lần theo thông tin đồ thị và nhãn từ đầu vào → đặc trưng → điểm bất thường → tập ứng viên → xếp hạng. Với đối chứng “không đồ thị”, xác định thông tin cấu trúc còn lại và phạm vi kết luận phép so sánh thực sự hỗ trợ.
+5. Phân biệt lỗi đã xảy ra, mâu thuẫn thiết kế và nguy cơ chưa kiểm. Không biến OPEN thành lỗi chỉ vì chưa hoàn thành công việc thuộc gói sau. Không yêu cầu làm xong P4 ngay tại G0.
+6. Mỗi finding ghi rõ bước chịu ảnh hưởng, bằng chứng, hậu quả và sửa tối thiểu. Không tìm cho đủ số lượng. Không đề xuất thêm quy trình, cổng hoặc phép kiểm “cho chắc”. Không chạy thực nghiệm mới hay mở dữ liệu khóa ngoài phạm vi được phép.
+7. Kiểm cả đạt SPEC và đạt phần mục tiêu nguồn. Nếu chỉ đạt một phần, nêu phần thiếu và quyết định phụ thuộc. Không dùng “chưa kiểm” làm căn cứ đã xác nhận hoặc “ngoài SPEC” để bỏ nghĩa vụ nghiên cứu. Không ép một nguyên nhân vào chỗ chưa biết.
+8. Với nhận định quan trọng, hỏi còn nguyên nhân khả thi nào khác giải thích kết quả và bằng chứng có phân xử được không. Trước khi dùng đầu ra cũ, kiểm hash theo manifest phù hợp; lệch thì dừng phần phụ thuộc và báo Minh. Số làm bằng chứng phải có đường dẫn và con trỏ JSON hoặc lệnh đã chạy kèm kết quả.
+9. Kiểm tuân thủ quy trình bằng việc thực tế: vai trò, quyền ghi và duyệt phạm vi; nguồn quyết định; tự kiểm; LOG/STATE/bàn giao theo nghĩa vụ của vai trò; tự đổi mục tiêu/tiêu chí/thiết kế; đề nghị chuyển bước khi thiếu căn cứ. Áp dụng luật và quyền có hiệu lực ở thời điểm việc được làm, không tự mở lại task đã đóng. Chỉ báo vi phạm có bằng chứng và ảnh hưởng cụ thể, không chỉ xác nhận đã đọc AGENTS.
+10. Sau tự soát, kiểm từng điểm và phản hồi các lượt trước: đúng / đúng một phần / sai / chưa kiểm được, với bằng chứng riêng. Không mặc nhiên đồng ý với bên nào. Nêu phạm vi lỗi rộng/hẹp hơn hoặc mặt trái của đề xuất sửa.
+11. Rà cả phần không được nêu trong LOG, báo cáo hay phản biện trước. Với mỗi bước dữ liệu đi qua (đọc → chuyển đổi → tính → chấm), hỏi quy ước của dữ liệu nguồn (giá trị đặc biệt, đơn vị, gốc, alias, rỗng) có được xử lý đúng không. Không coi phần không ai nêu là đã đúng.
+12. Một trạng thái xảy ra đồng loạt (100% lỗi, 100% không hỗ trợ, toàn hòa, toàn rỗng) là dấu hiệu cần lần tới đầu vào, không phải kết quả để diễn giải. Không dùng nó làm căn cứ thiết kế trước khi lần.
+13. Điểm cuối khớp số công bố, hay "chạy không lỗi", chưa chứng minh thành phần chạy đúng. Kiểm trung gian và phép kiểm không cần nhãn.
+14. Câu có "mọi", "đều", "không đổi", "trùng" phải nói rõ đại lượng và có lệnh đếm trên đủ đối tượng.
+15. Trước khi đề xuất sửa hoặc ghi vào một file dùng chung (code, script, tài liệu), kiểm file đó có bị ghim trong manifest, plan hoặc vân tay job nào không. Nêu rõ thao tác nào làm đổi hash và ảnh hưởng tới đâu.
+16. Kiểm tiêu chí so sánh hoặc chấp nhận được khai trước khi xem kết quả. Đổi tiêu chí sau khi xem phải khai là sửa sau.
+17. Với lượt chạy, tách lỗi hạ tầng và điều phối (tiến trình, nguồn điện, kết nối, giới hạn thời gian) khỏi lỗi phương pháp; lỗi hạ tầng không được ghi thành kết quả khoa học.
+18. Phản biện một kế hoạch thì kiểm cả đường thực thi thật: code có cho phép làm đúng như kế hoạch nói không (guard, thư mục, trạng thái đã khóa). Không chỉ kiểm lập luận trên giấy.
+19. Mỗi phần ghi "chưa xác định", "chưa phân xử", "chưa biết" hoặc OPEN phải kèm giải thích: vì sao chưa xác định được (thiếu dữ kiện gì, hay dữ liệu đã lưu không tách được các giải thích); các giải thích khả thi còn lại; bằng chứng hoặc phép phân tích nào phân xử được, trên dữ liệu nào, chi phí; kết luận nào phụ thuộc. Không dừng ở một câu "chưa xác định".
+20. Mỗi phần chờ Minh quyết phải kèm đề xuất của agent trong chính lượt đó: chọn gì, vì sao, mặt trái, phương án khác đã xét. Prompt bàn giao yêu cầu agent đối phương phản biện các đề xuất ấy. Đề xuất không thay quyết định của Minh.
+
+Không báo: chính tả, văn phong, đề xuất thêm quy trình, thêm phép kiểm "cho chắc".
+Nếu không có lỗi đáng kể, nói thẳng là không có. Không cần tìm cho đủ số lượng.
+
+Mỗi điểm: CHẶN hoặc KHÔNG CHẶN; chặn kết luận/quyết định nào; ở đâu; sai gì;
+bằng chứng (trích dẫn, số, phản ví dụ, lệnh đã chạy); hậu quả; đề xuất sửa tối thiểu hoặc bằng chứng còn thiếu.
+Tiếng Việt, câu ngắn.
+
+Cuối lượt báo:
+1. Đã làm gì.
+2. File đã thay đổi, hoặc không sửa file nào.
+3. Kiểm đã chạy và kết quả.
+4. Bất đồng có bằng chứng, câu hỏi mở, phần thiếu và quyết định bị ảnh hưởng; điều cần Minh quyết.
+
+Đề xuất tiếp tục hoặc dừng phản biện, kèm lý do. Nếu không còn phản đối chưa xử lý ảnh hưởng tính đúng, phạm vi kết luận hoặc quyết định đang xin duyệt, đề xuất dừng; không che bất đồng bên kia còn giữ. Có thể thống nhất giới hạn khi thiếu bằng chứng; kết luận phụ thuộc vẫn OPEN. Minh quyết cuối. Hai agent đồng ý không thay bằng chứng khoa học; dừng phản biện không tự duyệt SPEC, đóng task hoặc mở test.
+
+Sau đó soạn prompt bàn giao cho agent đối phương: chép nguyên văn Prompt chung + đúng Khối công đoạn + Khối cổng hiện có trong docs/review-prompt.md, chỉ điền thông tin trung tính. Giữ vai trò; người làm nhận prompt đáp phản biện, người phản biện nhận prompt kiểm độc lập. Vẫn soạn khi đề xuất dừng để Minh chọn gửi hay dừng; không tự gửi.
+
+Công đoạn: người phản biện kiểm lại phản hồi và sửa.
+Tự soát yêu cầu và đầu ra gốc trước; sau đó đọc phản biện, phản hồi và các thay đổi được duyệt. Kiểm cả ý kiến phản bác reviewer; không mặc định phản hồi hoặc bản sửa đúng.
+Đối chiếu từng điểm với bằng chứng hiện tại, quyền sửa và hậu quả. Có điểm đúng nhưng chưa được Minh duyệt sửa thì ghi đúng trạng thái; không tự coi đã xử lý hoặc ép người làm sửa.
+Chỉ ghi bản phản biện lượt mới được Minh cho phép theo tasks/_MAU/REVIEW.md, hoặc trả lời trong chat. Giữ lịch sử, không ghi LOG/STATE hay sửa thay người làm. Nêu bất đồng còn lại và soạn prompt để người làm đáp.
+```
+
+- 29/11 — **Phản hồi REVIEW-17 (Codex, runbook bản 7 + script, R1–R6).** Minh dán tóm tắt của Codex trước khi người làm đọc bản đầy đủ, nên lượt này không có bước tự soát trước khi đọc kết luận (như các lượt REVIEW-15, REVIEW-16). Kiểm từng điểm trên code script, kiểm thử và runbook bản 7; cả sáu điểm đúng, đều CHẶN bước kiểm tương ứng. N1 tự tìm: `so-chup` chạy trên laptop Windows lỗi `UnicodeEncodeError` (KHÔNG CHẶN). Chi tiết ở bảng cuối `REVIEW-17.md`.
+- 29/11 — **Minh "Duyệt như đề xuất".** Phạm vi: sửa script, kiểm thử, runbook thành bản 8; quy tắc stage tự hồi phục theo tiêu chí E5 đã khóa.
+  - `kiem_demo.py`: `so-chup` nhận danh sách tên bắt buộc, so thêm `status`, bản chụp không `dat`/rỗng/thiếu tên → mã 2; `sach` đòi hạn pause hữu hạn, lỗi đọc → mã 2, in uid người gọi; `dieu-phoi` đọc `RCA_ONLINE_OUT` (chỉ biến này) và `starttime`, có `cua_luot`, đối số `starttime` tùy chọn, ba mục `spool/`, `su-co/`, `spool-da-doc.json` bắt buộc; `tim-test` trả 2 khi `su-co/` vắng hoặc JSON hỏng; `g1-c1b` kiểm A2 khớp bộ/bản, `su-co/` bắt buộc, trạng thái đồ thị; `bo-nhan` so theo (`fingerprint`, `startsAt`, trạng thái), dòng không giải mã được từ đầu cửa sổ → mã 2; `in_ket` ghi UTF-8 (N1).
+  - `test_kiem_demo.py`: 30 ca (21 → 30), có các phản ví dụ của REVIEW-17.
+  - `runbook-online.md` bản 8: A7 ghi PID và `starttime`; B9.3 và C1 truyền `starttime`; C1 bỏ `pkill -f`, chỉ `kill -TERM <PID>` khi `cua_luot` còn đúng ngay trước lúc gửi; B9.6 chạy `sach` bằng `ubuntu`; B13 `so-chup` truyền tên bắt buộc của obs và app, `bo-nhan` theo fingerprint; C1b ghi các trường hợp từ chối; §5 dẫn cả hai loại hạ tầng; stage tự hồi phục theo quyết định của Minh; §7 cập nhật.
+  - Quy tắc stage (Minh quyết): giữ tiêu chí đã khóa `khai-truoc-e5.json#/tieu_chi/ket_qua_chuc_nang/loi_xu_ly`. `stage` lỗi rồi `stage-lai` đạt và tuyến chạy hết: lượt đã thực hiện được, không lặp; bước `ok=false` ngoài lỗi P7 đã nhận diện là trượt; ghi riêng kết quả phục hồi. Chỉ lặp khi có bằng chứng hạ tầng làm lượt không thực hiện được. **Đề xuất ghi DECISIONS (chưa ghi, chờ Minh duyệt):** thêm vào khối "T-076: dựng bản demo trên exp-app (29/11/2026)" dòng: "Diễn tập/demo trực tuyến: nếu `stage` lỗi rồi `stage-lai` thành công và tuyến chạy hết, chấm theo tiêu chí E5 đã khóa (bước lỗi là trượt), ghi riêng kết quả phục hồi, không lặp lượt; chỉ lặp khi hạ tầng làm lượt không thực hiện được (Minh, 29/11, duyệt đề xuất REVIEW-17)."
+  - Kiểm: 30/30 kiểm thử OK, không `ResourceWarning` (`-W always`); `sach` chạy lại trên app bằng `ubuntu` (uid 1001) bằng script mới: sạch (`kiem/thu-tren-may/sach-app-ban2.json`); `so-chup` chạy trên laptop sau sửa N1: đạt; `dieu-phoi` trên một tiến trình thật của obs (không phải bộ điều phối, OUT không tồn tại): `starttime` script in ra trùng trường 22 của `/proc/<PID>/stat` tách độc lập bằng shell (`khop_starttime` = true, `cua_luot` = false như dự kiến); đầu ra này không lưu file riêng. Một lần lặp lại phép này ở lượt điền bảng không chạy được (lỗi xác minh khóa host với tệp `known_hosts` đã chọn); không thử đường khác.
+  - Hash (sha256): `kiem_demo.py` 5ca2f13c…1d91, `test_kiem_demo.py` 8d48d055…280a, runbook bản 8 dcd14739…50e1 (blob git `c5e2443`, `4bf3071`, `ad5ebfc` lần lượt runbook, script, kiểm thử).
+
+**Kết thúc lượt (29/11, đáp REVIEW-17):**
+1. Đã làm: kiểm R1–R6; sửa script và kiểm thử; sửa runbook thành bản 8; điền bảng REVIEW-17 (R1–R6, N1).
+2. File đã thay đổi: `results/T-076/exp-app/kiem/{kiem_demo.py,test_kiem_demo.py}`, `results/T-076/exp-app/kiem/thu-tren-may/sach-app-ban2.json` (mới), `results/T-076/exp-app/runbook-online.md`, `tasks/T-076-pr17-otel-may-84/REVIEW-17.md` (bảng), `docs/STATE.md`, LOG này. Chưa commit (cùng các bản ghi T-076 từ sau `4ba7e52`).
+3. Kiểm đã chạy: 30/30 kiểm thử; 3 lần chạy thật chỉ đọc nêu trên.
+4. Còn mở, cần Minh: dòng DECISIONS cho quy tắc stage (đề xuất ở trên); Codex REVIEW-18 (prompt dưới); D4 (§3, §3.2, SHA DEMO/HOAN-TAC, push `t076-demo`, cách dừng tải), D10 (~80 phút ước lượng), D2; lịch diễn tập trước hạn bán vé 02/12 22:16:31Z; commit các bản ghi T-076. Script mới chỉ kiểm bằng ca giả và vài lần chạy thật chỉ đọc; các nhánh `dieu-phoi`/`bo-nhan`/`g1-c1b` trên một lượt thật chưa chạy (sẽ chạy trong diễn tập).
+5. Bước tiếp theo chính xác: Minh gửi prompt dưới cho Codex (ghi `REVIEW-18.md`).
+6. Lệnh cuối: `PYTHONIOENCODING=utf-8 py -3 -B -W always -m unittest results/T-076/exp-app/kiem/test_kiem_demo.py` (30/30 OK).
+
+## Prompt cho Codex kiểm lại phản hồi và sửa REVIEW-17 (REVIEW-18, runbook bản 8 + script) — soạn 29/11, Minh chọn gửi hay không
+
+```text
+Bạn thực hiện một lượt đánh giá độc lập trong repo D:\RCA-flashticket.
+Đọc AGENTS.md trước. Giữ đúng vai trò và phạm vi đã được Minh duyệt.
+
+Thông tin lượt này:
+- Task hoặc đề xuất: T-076, tasks/T-076-pr17-otel-may-84/ (SPEC.md bản 6). Đầu ra: results/T-076/exp-app/runbook-online.md bản 8 (nháp, chưa chạy bước nào; Minh phải duyệt trước bước 10), script chỉ đọc results/T-076/exp-app/kiem/kiem_demo.py và kiểm thử results/T-076/exp-app/kiem/test_kiem_demo.py, đầu ra chạy thử chỉ đọc results/T-076/exp-app/kiem/thu-tren-may/, cặp commit lab DEMO/HOAN-TAC trên nhánh local t076-demo.
+- Công đoạn: kiểm lại phản hồi của người làm và bản sửa cho REVIEW-17 (R1–R6). Minh trả lời "Duyệt như đề xuất" ngày 29/11: sửa script, kiểm thử và runbook thành bản 8; quy tắc stage tự hồi phục ở B13 do Minh quyết trong cùng lượt. Bảng phản hồi REVIEW-17 (R1–R6, N1), mục LOG, dòng T-076 của STATE. Bản 7 so với blob `04e68d843`, script `6fe5dab10`, kiểm thử `f5d755e54` mà REVIEW-17 ghi.
+- Gói/cổng: P9/P10, việc tích hợp ngoài G0–G4; không kèm khối trọng tâm cổng.
+- Người làm và người phản biện chính thức: người làm Claude, người phản biện Codex.
+- Tài liệu gốc: tasks/T-076-pr17-otel-may-84/{SPEC.md,LOG.md}; results/T-076/exp-app/runbook-online.md; results/T-076/exp-app/kiem/; results/T-076/exp-app/ban-ghim-demo.md; results/T-076/exp-app/buoc-9/; results/T-073/khai-truoc-e5.json, results/T-073/bang-o-e5.md, results/T-073/e5/ (gồm su-co/, luot/, hoan-tac/); results/T-070/don/q4/; results/T-077/{README.md,trien-khai.md}; docs/WHY.md (WHY-109, WHY-111–113); DT18, hướng dẫn của cô, MRP P9/P10.
+- Phản biện và phản hồi trước: tasks/T-076-pr17-otel-may-84/REVIEW-7.md, REVIEW-9.md, REVIEW-15.md, REVIEW-16.md, REVIEW-17.md (bảng phản hồi ở cuối); tasks/T-077-don-lab-truoc-demo/REVIEW.md, REVIEW-2.md; tasks/T-076-pr17-otel-may-84/REVIEW-11.md … REVIEW-13.md (lượt PR và bước 9).
+- Code và kết quả liên quan: repo lab D:/Project/flashticket-rca-lab: origin/main @eca2064; nhánh local t076-demo (chưa push): DEMO 1bd83dc, HOAN-TAC a7393bc; rca/online/{orchestrator.py,g1_b.py,incidents.py,webhook_receiver.py}, rca/batch/sau_v082.py, rca/lib/{service_graph.py,g1_export.py}, faults/injectors/docker/inject.py, load/controller/tai_linux.py. Kiểm thử chạy được trên laptop: `py -3 -B -m unittest results/T-076/exp-app/kiem/test_kiem_demo.py` (từ gốc repo này). Chỉ đọc. Không vào máy 84, exp-app, obs, máy tải.
+- Phạm vi ghi được Minh cho phép trong lượt này: chỉ ghi tasks/T-076-pr17-otel-may-84/REVIEW-18.md (chưa có; theo mẫu tasks/_MAU/REVIEW.md). Không sửa file nào khác.
+
+Không sửa ngoài phạm vi trên, không commit. Chưa có quyền ghi rõ ràng thì chỉ đọc và trả lời trong chat. Giữ các bản lượt cũ. Không đọc dữ liệu khóa hoặc chạy thực nghiệm ngoài quyền được duyệt.
+
+Đọc nguồn và đầu ra gốc trước khi đọc kết luận các lượt phản biện/phản hồi. Lập nhận xét độc lập trước, không lấy tóm tắt trong LOG thay bằng chứng trên file thật.
+Nguồn đối chiếu: docs/STATE.md, SPEC và LOG nếu có; phần trực tiếp chi phối trong docs/MRP.md, docs/WHY.md, docs/DECISIONS.md, docs/LESSONS.md.
+Nguồn đề tài: docs/reference/sources/DT18-de-tai-va-nhiem-vu.md và docs/reference/sources/advisor-2026-09-23.md.
+
+Nhiệm vụ: tìm lỗi ảnh hưởng tới (1) tính đúng của lập luận, phương pháp hoặc kết quả,
+hoặc (2) độ khớp với DT18 và hướng dẫn của cô.
+Kiểm cụ thể: đầu ra có đạt "Tiêu chí xong" trong SPEC không; có ghi ra ngoài "Phạm vi ghi" không;
+số trong văn bản có khớp file kết quả không (chạy lại nếu rẻ và được phép); có nhãn nào lọt vào phương pháp không;
+có lựa chọn nào thiếu lý do trong docs/WHY.md không; có lặp sai lầm nào trong docs/LESSONS.md không.
+
+Bổ sung yêu cầu phản biện:
+1. Phân biệt yêu cầu của DT18/cô, quyết định của Minh, đề xuất và ứng viên. Đối chiếu các câu “chọn”, “sẽ”, “dùng để” với thời điểm bằng chứng phải có. Tìm trường hợp kế hoạch nói chọn sau thực nghiệm nhưng đã cam kết cơ chế trước đó.
+2. Kiểm lập luận trong WHY, không chỉ kiểm có mục “tại sao”. Tìm phương án đối lập giả và kết luận mạnh hơn bằng chứng. Khi nêu lỗi, xét cả đoạn có thể phản bác finding đó.
+3. Khi tính đúng phụ thuộc vào phương pháp hoặc benchmark được dẫn, đọc bài/code chính thức ở revision liên quan. Lần theo phần chọn đầu vào, tiền xử lý, dùng nhãn, xử lý ngoại lệ và lưu kết quả. Không mặc định code chính thức hoặc bản mới nhất cho kết quả hợp lệ.
+4. Lần theo thông tin đồ thị và nhãn từ đầu vào → đặc trưng → điểm bất thường → tập ứng viên → xếp hạng. Với đối chứng “không đồ thị”, xác định thông tin cấu trúc còn lại và phạm vi kết luận phép so sánh thực sự hỗ trợ.
+5. Phân biệt lỗi đã xảy ra, mâu thuẫn thiết kế và nguy cơ chưa kiểm. Không biến OPEN thành lỗi chỉ vì chưa hoàn thành công việc thuộc gói sau. Không yêu cầu làm xong P4 ngay tại G0.
+6. Mỗi finding ghi rõ bước chịu ảnh hưởng, bằng chứng, hậu quả và sửa tối thiểu. Không tìm cho đủ số lượng. Không đề xuất thêm quy trình, cổng hoặc phép kiểm “cho chắc”. Không chạy thực nghiệm mới hay mở dữ liệu khóa ngoài phạm vi được phép.
+7. Kiểm cả đạt SPEC và đạt phần mục tiêu nguồn. Nếu chỉ đạt một phần, nêu phần thiếu và quyết định phụ thuộc. Không dùng “chưa kiểm” làm căn cứ đã xác nhận hoặc “ngoài SPEC” để bỏ nghĩa vụ nghiên cứu. Không ép một nguyên nhân vào chỗ chưa biết.
+8. Với nhận định quan trọng, hỏi còn nguyên nhân khả thi nào khác giải thích kết quả và bằng chứng có phân xử được không. Trước khi dùng đầu ra cũ, kiểm hash theo manifest phù hợp; lệch thì dừng phần phụ thuộc và báo Minh. Số làm bằng chứng phải có đường dẫn và con trỏ JSON hoặc lệnh đã chạy kèm kết quả.
+9. Kiểm tuân thủ quy trình bằng việc thực tế: vai trò, quyền ghi và duyệt phạm vi; nguồn quyết định; tự kiểm; LOG/STATE/bàn giao theo nghĩa vụ của vai trò; tự đổi mục tiêu/tiêu chí/thiết kế; đề nghị chuyển bước khi thiếu căn cứ. Áp dụng luật và quyền có hiệu lực ở thời điểm việc được làm, không tự mở lại task đã đóng. Chỉ báo vi phạm có bằng chứng và ảnh hưởng cụ thể, không chỉ xác nhận đã đọc AGENTS.
+10. Sau tự soát, kiểm từng điểm và phản hồi các lượt trước: đúng / đúng một phần / sai / chưa kiểm được, với bằng chứng riêng. Không mặc nhiên đồng ý với bên nào. Nêu phạm vi lỗi rộng/hẹp hơn hoặc mặt trái của đề xuất sửa.
+11. Rà cả phần không được nêu trong LOG, báo cáo hay phản biện trước. Với mỗi bước dữ liệu đi qua (đọc → chuyển đổi → tính → chấm), hỏi quy ước của dữ liệu nguồn (giá trị đặc biệt, đơn vị, gốc, alias, rỗng) có được xử lý đúng không. Không coi phần không ai nêu là đã đúng.
+12. Một trạng thái xảy ra đồng loạt (100% lỗi, 100% không hỗ trợ, toàn hòa, toàn rỗng) là dấu hiệu cần lần tới đầu vào, không phải kết quả để diễn giải. Không dùng nó làm căn cứ thiết kế trước khi lần.
+13. Điểm cuối khớp số công bố, hay "chạy không lỗi", chưa chứng minh thành phần chạy đúng. Kiểm trung gian và phép kiểm không cần nhãn.
+14. Câu có "mọi", "đều", "không đổi", "trùng" phải nói rõ đại lượng và có lệnh đếm trên đủ đối tượng.
+15. Trước khi đề xuất sửa hoặc ghi vào một file dùng chung (code, script, tài liệu), kiểm file đó có bị ghim trong manifest, plan hoặc vân tay job nào không. Nêu rõ thao tác nào làm đổi hash và ảnh hưởng tới đâu.
+16. Kiểm tiêu chí so sánh hoặc chấp nhận được khai trước khi xem kết quả. Đổi tiêu chí sau khi xem phải khai là sửa sau.
+17. Với lượt chạy, tách lỗi hạ tầng và điều phối (tiến trình, nguồn điện, kết nối, giới hạn thời gian) khỏi lỗi phương pháp; lỗi hạ tầng không được ghi thành kết quả khoa học.
+18. Phản biện một kế hoạch thì kiểm cả đường thực thi thật: code có cho phép làm đúng như kế hoạch nói không (guard, thư mục, trạng thái đã khóa). Không chỉ kiểm lập luận trên giấy.
+19. Mỗi phần ghi "chưa xác định", "chưa phân xử", "chưa biết" hoặc OPEN phải kèm giải thích: vì sao chưa xác định được (thiếu dữ kiện gì, hay dữ liệu đã lưu không tách được các giải thích); các giải thích khả thi còn lại; bằng chứng hoặc phép phân tích nào phân xử được, trên dữ liệu nào, chi phí; kết luận nào phụ thuộc. Không dừng ở một câu "chưa xác định".
+20. Mỗi phần chờ Minh quyết phải kèm đề xuất của agent trong chính lượt đó: chọn gì, vì sao, mặt trái, phương án khác đã xét. Prompt bàn giao yêu cầu agent đối phương phản biện các đề xuất ấy. Đề xuất không thay quyết định của Minh.
+
+Không báo: chính tả, văn phong, đề xuất thêm quy trình, thêm phép kiểm "cho chắc".
+Nếu không có lỗi đáng kể, nói thẳng là không có. Không cần tìm cho đủ số lượng.
+
+Mỗi điểm: CHẶN hoặc KHÔNG CHẶN; chặn kết luận/quyết định nào; ở đâu; sai gì;
+bằng chứng (trích dẫn, số, phản ví dụ, lệnh đã chạy); hậu quả; đề xuất sửa tối thiểu hoặc bằng chứng còn thiếu.
+Tiếng Việt, câu ngắn.
+
+Cuối lượt báo:
+1. Đã làm gì.
+2. File đã thay đổi, hoặc không sửa file nào.
+3. Kiểm đã chạy và kết quả.
+4. Bất đồng có bằng chứng, câu hỏi mở, phần thiếu và quyết định bị ảnh hưởng; điều cần Minh quyết.
+
+Đề xuất tiếp tục hoặc dừng phản biện, kèm lý do. Nếu không còn phản đối chưa xử lý ảnh hưởng tính đúng, phạm vi kết luận hoặc quyết định đang xin duyệt, đề xuất dừng; không che bất đồng bên kia còn giữ. Có thể thống nhất giới hạn khi thiếu bằng chứng; kết luận phụ thuộc vẫn OPEN. Minh quyết cuối. Hai agent đồng ý không thay bằng chứng khoa học; dừng phản biện không tự duyệt SPEC, đóng task hoặc mở test.
+
+Sau đó soạn prompt bàn giao cho agent đối phương: chép nguyên văn Prompt chung + đúng Khối công đoạn + Khối cổng hiện có trong docs/review-prompt.md, chỉ điền thông tin trung tính. Giữ vai trò; người làm nhận prompt đáp phản biện, người phản biện nhận prompt kiểm độc lập. Vẫn soạn khi đề xuất dừng để Minh chọn gửi hay dừng; không tự gửi.
+
+Công đoạn: người phản biện kiểm lại phản hồi và sửa.
+Tự soát yêu cầu và đầu ra gốc trước; sau đó đọc phản biện, phản hồi và các thay đổi được duyệt. Kiểm cả ý kiến phản bác reviewer; không mặc định phản hồi hoặc bản sửa đúng.
+Đối chiếu từng điểm với bằng chứng hiện tại, quyền sửa và hậu quả. Có điểm đúng nhưng chưa được Minh duyệt sửa thì ghi đúng trạng thái; không tự coi đã xử lý hoặc ép người làm sửa.
+Chỉ ghi bản phản biện lượt mới được Minh cho phép theo tasks/_MAU/REVIEW.md, hoặc trả lời trong chat. Giữ lịch sử, không ghi LOG/STATE hay sửa thay người làm. Nêu bất đồng còn lại và soạn prompt để người làm đáp.
+```
+
+- 29/11 — **Minh "Giữ như đã quyết", rồi "DUYỆT DECISIONS".** Ghi dòng quy tắc stage tự hồi phục vào khối "T-076: dựng bản demo trên exp-app (29/11/2026)" của `docs/DECISIONS.md`, đúng nội dung đề xuất ở mục đáp REVIEW-17. STATE cập nhật. Prompt REVIEW-18 giữ nguyên ở mục ngay trên.
+
+- 29/11 — **Phản hồi REVIEW-18 (Codex, runbook bản 8 + script, R1–R3).** Minh dán tóm tắt của Codex trước khi người làm đọc bản đầy đủ, nên không có bước tự soát trước khi đọc kết luận. Tái lập trên laptop với bản 8 (script nháp ngoài repo, chỉ gọi hàm của `kiem_demo.py` trên thư mục tạm): R1 — `os.scandir` lỗi → `glob` trả `[]`, `bo_nhan` mã 0; file spool có trong sổ offset bị xóa → `dieu_phoi` không báo; R3 — `than={}` → 0/`khop`, `alerts=null` → `TypeError`, thiếu `status` → 0/`khop`; R2 đọc trên `runbook-online.md:178` và `g1_b.py:180–200`. Cả ba đúng, CHẶN. N1 tự tìm (sau khi đã đọc tóm tắt): `ba_tap` cũng dùng `glob`, CHẶN cùng R1.
+- 29/11 — **Minh "Duyệt ghi và sửa".**
+  - `kiem_demo.py`: hàm `liet_ke` (gọi thẳng `os.scandir`, lỗi ném ra) thay 6 chỗ `glob`; lỗi liệt kê → mã 2; `dieu_phoi` thêm `spool_da_doc_mat` (tên có trong sổ offset với offset > 0 mà không còn) → mã 2; `tin_trong`/`bo_nhan` xếp thân thiếu/sai `alerts`, phần tử không phải object, `status` ngoài `firing`/`resolved`, dòng JSON không phải object vào nhóm không xác định; thêm `bo_qua_truoc_cua_so_<nguồn>`.
+  - `test_kiem_demo.py`: 36 ca (30 → 36), có helper `chan_scandir` giả lỗi liệt kê.
+  - `runbook-online.md` bản 9: §4 nói rõ lỗi liệt kê là mã 2; B9.3 thêm điều kiện `spool_da_doc_mat` rỗng; C1 nhánh (a) chỉ TERM khi `dieu-phoi` ngay trước đó trả mã 1, `chan` = [`co_STOP`], `chua_xac_minh` rỗng, `tien_trinh_con` rỗng, `cua_luot` = true; mã 2 → giữ STOP, không TERM, không C1b; B13 ghi chú `bo-nhan` mới; §7.
+  - Kiểm: 36/36 kiểm thử OK, không `ResourceWarning` (`-W always`). Không chạy lại trên máy thật: hàm `sach`, `chup`, `so-chup` không đổi; đường đọc `/proc` không đổi; phần đổi là liệt kê thư mục và phân loại thân tin, đã thử bằng ca giả.
+  - Hash (sha256): `kiem_demo.py` 6fbd735e…3520, `test_kiem_demo.py` 743ca392…4c4d, runbook bản 9 5e2a122b…8658 (blob git: runbook `a8b6241`, script `601eb55`, kiểm thử `284336a`). Bản 8 của script và kiểm thử không còn trên đĩa và chưa vào git (Codex REVIEW-18 cũng không diff được từng dòng); cách giữ được bản để đối chiếu là commit các bản ghi T-076 trước lượt phản biện tiếp — chờ Minh quyết.
+
+**Kết thúc lượt (29/11, đáp REVIEW-18):**
+1. Đã làm: kiểm và tái lập R1–R3; sửa script, kiểm thử; runbook bản 9; điền bảng REVIEW-18 (R1–R3, N1).
+2. File đã thay đổi: `results/T-076/exp-app/kiem/{kiem_demo.py,test_kiem_demo.py}`, `results/T-076/exp-app/runbook-online.md`, `tasks/T-076-pr17-otel-may-84/REVIEW-18.md` (bảng), `docs/STATE.md`, LOG này. Chưa commit.
+3. Kiểm đã chạy: 36/36 kiểm thử; các phản ví dụ của Codex chạy lại trên bản 8 trước khi sửa.
+4. Còn mở, cần Minh: Codex REVIEW-19 (prompt dưới); có commit trước REVIEW-19 để Codex đối chiếu blob hay không; D4, D10, D2; lịch diễn tập trước hạn bán vé 02/12 22:16:31Z. `dieu-phoi`, `bo-nhan`, `g1-c1b` vẫn chưa chạy trên một lượt thật.
+5. Bước tiếp theo chính xác: Minh gửi prompt dưới cho Codex (ghi `REVIEW-19.md`).
+6. Lệnh cuối: `PYTHONIOENCODING=utf-8 py -3 -B -W always -m unittest results/T-076/exp-app/kiem/test_kiem_demo.py` (36/36 OK).
+
+## Prompt cho Codex kiểm lại phản hồi và sửa REVIEW-18 (REVIEW-19, runbook bản 9 + script) — soạn 29/11, Minh chọn gửi hay không
+
+```text
+Bạn thực hiện một lượt đánh giá độc lập trong repo D:\RCA-flashticket.
+Đọc AGENTS.md trước. Giữ đúng vai trò và phạm vi đã được Minh duyệt.
+
+Thông tin lượt này:
+- Task hoặc đề xuất: T-076, tasks/T-076-pr17-otel-may-84/ (SPEC.md bản 6). Đầu ra: results/T-076/exp-app/runbook-online.md bản 9 (nháp, chưa chạy bước nào; Minh phải duyệt trước bước 10), script chỉ đọc results/T-076/exp-app/kiem/kiem_demo.py và kiểm thử results/T-076/exp-app/kiem/test_kiem_demo.py, đầu ra chạy thử chỉ đọc results/T-076/exp-app/kiem/thu-tren-may/, cặp commit lab DEMO/HOAN-TAC trên nhánh local t076-demo.
+- Công đoạn: kiểm lại phản hồi của người làm và bản sửa cho REVIEW-18 (R1–R3 và điểm phụ). Minh trả lời "Duyệt ghi và sửa" ngày 29/11: sửa script, kiểm thử và runbook thành bản 9. Bảng phản hồi REVIEW-18 (R1–R3, N1), mục LOG, dòng T-076 của STATE. Bản 8 so với blob `c5e24437c`, script `4bf30710a`, kiểm thử `ad5ebfc6f` mà REVIEW-18 ghi; các bản này chưa vào git.
+- Gói/cổng: P9/P10, việc tích hợp ngoài G0–G4; không kèm khối trọng tâm cổng.
+- Người làm và người phản biện chính thức: người làm Claude, người phản biện Codex.
+- Tài liệu gốc: tasks/T-076-pr17-otel-may-84/{SPEC.md,LOG.md}; results/T-076/exp-app/runbook-online.md; results/T-076/exp-app/kiem/; results/T-076/exp-app/ban-ghim-demo.md; results/T-076/exp-app/buoc-9/; results/T-073/khai-truoc-e5.json, results/T-073/bang-o-e5.md, results/T-073/e5/ (gồm su-co/, luot/, hoan-tac/); results/T-070/don/q4/; results/T-077/{README.md,trien-khai.md}; docs/WHY.md (WHY-109, WHY-111–113); DT18, hướng dẫn của cô, MRP P9/P10.
+- Phản biện và phản hồi trước: tasks/T-076-pr17-otel-may-84/REVIEW-7.md, REVIEW-9.md, REVIEW-15.md, REVIEW-16.md, REVIEW-17.md, REVIEW-18.md (bảng phản hồi ở cuối); tasks/T-077-don-lab-truoc-demo/REVIEW.md, REVIEW-2.md; tasks/T-076-pr17-otel-may-84/REVIEW-11.md … REVIEW-13.md (lượt PR và bước 9).
+- Code và kết quả liên quan: repo lab D:/Project/flashticket-rca-lab: origin/main @eca2064; nhánh local t076-demo (chưa push): DEMO 1bd83dc, HOAN-TAC a7393bc; rca/online/{orchestrator.py,g1_b.py,incidents.py,webhook_receiver.py}, rca/batch/sau_v082.py, rca/lib/{service_graph.py,g1_export.py}, faults/injectors/docker/inject.py, load/controller/tai_linux.py. Kiểm thử chạy được trên laptop: `py -3 -B -m unittest results/T-076/exp-app/kiem/test_kiem_demo.py` (từ gốc repo này). Chỉ đọc. Không vào máy 84, exp-app, obs, máy tải.
+- Phạm vi ghi được Minh cho phép trong lượt này: chỉ ghi tasks/T-076-pr17-otel-may-84/REVIEW-19.md (chưa có; theo mẫu tasks/_MAU/REVIEW.md). Không sửa file nào khác.
+
+Không sửa ngoài phạm vi trên, không commit. Chưa có quyền ghi rõ ràng thì chỉ đọc và trả lời trong chat. Giữ các bản lượt cũ. Không đọc dữ liệu khóa hoặc chạy thực nghiệm ngoài quyền được duyệt.
+
+Đọc nguồn và đầu ra gốc trước khi đọc kết luận các lượt phản biện/phản hồi. Lập nhận xét độc lập trước, không lấy tóm tắt trong LOG thay bằng chứng trên file thật.
+Nguồn đối chiếu: docs/STATE.md, SPEC và LOG nếu có; phần trực tiếp chi phối trong docs/MRP.md, docs/WHY.md, docs/DECISIONS.md, docs/LESSONS.md.
+Nguồn đề tài: docs/reference/sources/DT18-de-tai-va-nhiem-vu.md và docs/reference/sources/advisor-2026-09-23.md.
+
+Nhiệm vụ: tìm lỗi ảnh hưởng tới (1) tính đúng của lập luận, phương pháp hoặc kết quả,
+hoặc (2) độ khớp với DT18 và hướng dẫn của cô.
+Kiểm cụ thể: đầu ra có đạt "Tiêu chí xong" trong SPEC không; có ghi ra ngoài "Phạm vi ghi" không;
+số trong văn bản có khớp file kết quả không (chạy lại nếu rẻ và được phép); có nhãn nào lọt vào phương pháp không;
+có lựa chọn nào thiếu lý do trong docs/WHY.md không; có lặp sai lầm nào trong docs/LESSONS.md không.
+
+Bổ sung yêu cầu phản biện:
+1. Phân biệt yêu cầu của DT18/cô, quyết định của Minh, đề xuất và ứng viên. Đối chiếu các câu “chọn”, “sẽ”, “dùng để” với thời điểm bằng chứng phải có. Tìm trường hợp kế hoạch nói chọn sau thực nghiệm nhưng đã cam kết cơ chế trước đó.
+2. Kiểm lập luận trong WHY, không chỉ kiểm có mục “tại sao”. Tìm phương án đối lập giả và kết luận mạnh hơn bằng chứng. Khi nêu lỗi, xét cả đoạn có thể phản bác finding đó.
+3. Khi tính đúng phụ thuộc vào phương pháp hoặc benchmark được dẫn, đọc bài/code chính thức ở revision liên quan. Lần theo phần chọn đầu vào, tiền xử lý, dùng nhãn, xử lý ngoại lệ và lưu kết quả. Không mặc định code chính thức hoặc bản mới nhất cho kết quả hợp lệ.
+4. Lần theo thông tin đồ thị và nhãn từ đầu vào → đặc trưng → điểm bất thường → tập ứng viên → xếp hạng. Với đối chứng “không đồ thị”, xác định thông tin cấu trúc còn lại và phạm vi kết luận phép so sánh thực sự hỗ trợ.
+5. Phân biệt lỗi đã xảy ra, mâu thuẫn thiết kế và nguy cơ chưa kiểm. Không biến OPEN thành lỗi chỉ vì chưa hoàn thành công việc thuộc gói sau. Không yêu cầu làm xong P4 ngay tại G0.
+6. Mỗi finding ghi rõ bước chịu ảnh hưởng, bằng chứng, hậu quả và sửa tối thiểu. Không tìm cho đủ số lượng. Không đề xuất thêm quy trình, cổng hoặc phép kiểm “cho chắc”. Không chạy thực nghiệm mới hay mở dữ liệu khóa ngoài phạm vi được phép.
+7. Kiểm cả đạt SPEC và đạt phần mục tiêu nguồn. Nếu chỉ đạt một phần, nêu phần thiếu và quyết định phụ thuộc. Không dùng “chưa kiểm” làm căn cứ đã xác nhận hoặc “ngoài SPEC” để bỏ nghĩa vụ nghiên cứu. Không ép một nguyên nhân vào chỗ chưa biết.
+8. Với nhận định quan trọng, hỏi còn nguyên nhân khả thi nào khác giải thích kết quả và bằng chứng có phân xử được không. Trước khi dùng đầu ra cũ, kiểm hash theo manifest phù hợp; lệch thì dừng phần phụ thuộc và báo Minh. Số làm bằng chứng phải có đường dẫn và con trỏ JSON hoặc lệnh đã chạy kèm kết quả.
+9. Kiểm tuân thủ quy trình bằng việc thực tế: vai trò, quyền ghi và duyệt phạm vi; nguồn quyết định; tự kiểm; LOG/STATE/bàn giao theo nghĩa vụ của vai trò; tự đổi mục tiêu/tiêu chí/thiết kế; đề nghị chuyển bước khi thiếu căn cứ. Áp dụng luật và quyền có hiệu lực ở thời điểm việc được làm, không tự mở lại task đã đóng. Chỉ báo vi phạm có bằng chứng và ảnh hưởng cụ thể, không chỉ xác nhận đã đọc AGENTS.
+10. Sau tự soát, kiểm từng điểm và phản hồi các lượt trước: đúng / đúng một phần / sai / chưa kiểm được, với bằng chứng riêng. Không mặc nhiên đồng ý với bên nào. Nêu phạm vi lỗi rộng/hẹp hơn hoặc mặt trái của đề xuất sửa.
+11. Rà cả phần không được nêu trong LOG, báo cáo hay phản biện trước. Với mỗi bước dữ liệu đi qua (đọc → chuyển đổi → tính → chấm), hỏi quy ước của dữ liệu nguồn (giá trị đặc biệt, đơn vị, gốc, alias, rỗng) có được xử lý đúng không. Không coi phần không ai nêu là đã đúng.
+12. Một trạng thái xảy ra đồng loạt (100% lỗi, 100% không hỗ trợ, toàn hòa, toàn rỗng) là dấu hiệu cần lần tới đầu vào, không phải kết quả để diễn giải. Không dùng nó làm căn cứ thiết kế trước khi lần.
+13. Điểm cuối khớp số công bố, hay "chạy không lỗi", chưa chứng minh thành phần chạy đúng. Kiểm trung gian và phép kiểm không cần nhãn.
+14. Câu có "mọi", "đều", "không đổi", "trùng" phải nói rõ đại lượng và có lệnh đếm trên đủ đối tượng.
+15. Trước khi đề xuất sửa hoặc ghi vào một file dùng chung (code, script, tài liệu), kiểm file đó có bị ghim trong manifest, plan hoặc vân tay job nào không. Nêu rõ thao tác nào làm đổi hash và ảnh hưởng tới đâu.
+16. Kiểm tiêu chí so sánh hoặc chấp nhận được khai trước khi xem kết quả. Đổi tiêu chí sau khi xem phải khai là sửa sau.
+17. Với lượt chạy, tách lỗi hạ tầng và điều phối (tiến trình, nguồn điện, kết nối, giới hạn thời gian) khỏi lỗi phương pháp; lỗi hạ tầng không được ghi thành kết quả khoa học.
+18. Phản biện một kế hoạch thì kiểm cả đường thực thi thật: code có cho phép làm đúng như kế hoạch nói không (guard, thư mục, trạng thái đã khóa). Không chỉ kiểm lập luận trên giấy.
+19. Mỗi phần ghi "chưa xác định", "chưa phân xử", "chưa biết" hoặc OPEN phải kèm giải thích: vì sao chưa xác định được (thiếu dữ kiện gì, hay dữ liệu đã lưu không tách được các giải thích); các giải thích khả thi còn lại; bằng chứng hoặc phép phân tích nào phân xử được, trên dữ liệu nào, chi phí; kết luận nào phụ thuộc. Không dừng ở một câu "chưa xác định".
+20. Mỗi phần chờ Minh quyết phải kèm đề xuất của agent trong chính lượt đó: chọn gì, vì sao, mặt trái, phương án khác đã xét. Prompt bàn giao yêu cầu agent đối phương phản biện các đề xuất ấy. Đề xuất không thay quyết định của Minh.
+
+Không báo: chính tả, văn phong, đề xuất thêm quy trình, thêm phép kiểm "cho chắc".
+Nếu không có lỗi đáng kể, nói thẳng là không có. Không cần tìm cho đủ số lượng.
+
+Mỗi điểm: CHẶN hoặc KHÔNG CHẶN; chặn kết luận/quyết định nào; ở đâu; sai gì;
+bằng chứng (trích dẫn, số, phản ví dụ, lệnh đã chạy); hậu quả; đề xuất sửa tối thiểu hoặc bằng chứng còn thiếu.
+Tiếng Việt, câu ngắn.
+
+Cuối lượt báo:
+1. Đã làm gì.
+2. File đã thay đổi, hoặc không sửa file nào.
+3. Kiểm đã chạy và kết quả.
+4. Bất đồng có bằng chứng, câu hỏi mở, phần thiếu và quyết định bị ảnh hưởng; điều cần Minh quyết.
+
+Đề xuất tiếp tục hoặc dừng phản biện, kèm lý do. Nếu không còn phản đối chưa xử lý ảnh hưởng tính đúng, phạm vi kết luận hoặc quyết định đang xin duyệt, đề xuất dừng; không che bất đồng bên kia còn giữ. Có thể thống nhất giới hạn khi thiếu bằng chứng; kết luận phụ thuộc vẫn OPEN. Minh quyết cuối. Hai agent đồng ý không thay bằng chứng khoa học; dừng phản biện không tự duyệt SPEC, đóng task hoặc mở test.
+
+Sau đó soạn prompt bàn giao cho agent đối phương: chép nguyên văn Prompt chung + đúng Khối công đoạn + Khối cổng hiện có trong docs/review-prompt.md, chỉ điền thông tin trung tính. Giữ vai trò; người làm nhận prompt đáp phản biện, người phản biện nhận prompt kiểm độc lập. Vẫn soạn khi đề xuất dừng để Minh chọn gửi hay dừng; không tự gửi.
+
+Công đoạn: người phản biện kiểm lại phản hồi và sửa.
+Tự soát yêu cầu và đầu ra gốc trước; sau đó đọc phản biện, phản hồi và các thay đổi được duyệt. Kiểm cả ý kiến phản bác reviewer; không mặc định phản hồi hoặc bản sửa đúng.
+Đối chiếu từng điểm với bằng chứng hiện tại, quyền sửa và hậu quả. Có điểm đúng nhưng chưa được Minh duyệt sửa thì ghi đúng trạng thái; không tự coi đã xử lý hoặc ép người làm sửa.
+Chỉ ghi bản phản biện lượt mới được Minh cho phép theo tasks/_MAU/REVIEW.md, hoặc trả lời trong chat. Giữ lịch sử, không ghi LOG/STATE hay sửa thay người làm. Nêu bất đồng còn lại và soạn prompt để người làm đáp.
+```
