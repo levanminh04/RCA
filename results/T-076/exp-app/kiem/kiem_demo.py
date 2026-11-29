@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Các phép kiểm chỉ đọc cho runbook RCA trực tuyến (T-076 bước 10, `results/T-076/exp-app/runbook-online.md` bản 9).
+"""Các phép kiểm chỉ đọc cho runbook RCA trực tuyến (T-076 bước 10, `results/T-076/exp-app/runbook-online.md` bản 10).
 
-Viết theo Codex REVIEW-16 (Minh duyệt "Sửa và viết script" 29/11/2026); sửa theo REVIEW-17 và REVIEW-18 (Minh duyệt 29/11). Liệt kê thư mục không nuốt lỗi (REVIEW-18 R1): lỗi liệt kê → mã 2. Mọi lệnh con chỉ đọc, in một dòng JSON ra stdout
+Viết theo Codex REVIEW-16 (Minh duyệt "Sửa và viết script" 29/11/2026); sửa theo REVIEW-17, REVIEW-18 và REVIEW-19 (Minh duyệt 29/11). Liệt kê thư mục không nuốt lỗi (REVIEW-18 R1): lỗi liệt kê → mã 2. Mọi lệnh con chỉ đọc, in một dòng JSON ra stdout
 và trả mã thoát: 0 = đạt/được đi tiếp, 1 = trạng thái chặn đã xác định, 2 = chưa xác minh được (lỗi đọc, thiếu dữ liệu).
 Không ghi file, không tạo thư mục, không gọi `inject.py`, không sửa trạng thái của bộ điều phối.
 
@@ -478,7 +478,7 @@ def bo_nhan(out_dir, tu, den, nhe=BO_NHAN_NHE):
         kq['khong_xac_dinh_' + nguon] = lq
         kq['bo_qua_truoc_cua_so_' + nguon] = len(krn) - len(lq)  # nhận trước đầu cửa sổ: chỉ đếm, không chặn
         if lq: loi.append(f'{nguon}: {len(lq)} dòng/alert không xác định có thể thuộc cửa sổ')
-    f = lambda ks: sorted([uid.get(k), *k] for k in ks)
+    f = lambda ks: [[uid.get(k), *k] for k in sorted(ks)]  # sắp theo khóa so; UID chỉ để đọc, có thể null (REVIEW-19 R1)
     kq['chi_bo_nhan_nhe'] = f(tap['bo_nhan_nhe'] - tap['spool'])
     kq['chi_spool'] = f(tap['spool'] - tap['bo_nhan_nhe'])
     kq['ca_hai'] = f(tap['spool'] & tap['bo_nhan_nhe'])

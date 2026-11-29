@@ -413,6 +413,26 @@ class BoNhan(unittest.TestCase):
         finally:
             shutil.rmtree(d)
 
+    def test_uid_tron_null_va_chu(self):  # REVIEW-19 R1: một alert không UID, một alert có UID trong cùng cửa sổ
+        d = pathlib.Path(tempfile.mkdtemp())
+        try:
+            (d / 'spool').mkdir()
+            nhe = d / 'webhook.jsonl'; sp = d / 'spool' / 'canh-bao-1.jsonl'
+            a = {'fingerprint': 'aa', 'startsAt': '1970-01-01T00:00:15Z', 'status': 'resolved', 'labels': {}}
+            b = {'fingerprint': 'bb', 'startsAt': '1970-01-01T00:00:15Z', 'status': 'resolved', 'labels': {'t072_uid': 't072-live'}}
+            def ghi(nhe_al, sp_al):
+                nhe.write_text(json.dumps({'nhan_webhook_utc': '1970-01-01T00:00:16Z', 'than': json.dumps({'alerts': nhe_al})}) + '\n')
+                sp.write_text(json.dumps({'nhan_webhook_utc': '1970-01-01T00:00:16Z', 'than': {'alerts': sp_al}}) + '\n')
+            hai = [[None, 'aa', '1970-01-01T00:00:15Z', 'resolved'], ['t072-live', 'bb', '1970-01-01T00:00:15Z', 'resolved']]
+            ghi([a, b], [a, b])
+            ma, kq = goi(K.bo_nhan, str(d), 10, 20, nhe=str(nhe))
+            self.assertEqual((ma, kq['ket_luan'], kq['ca_hai']), (0, 'khop', hai))
+            ghi([a, b], [])
+            ma, kq = goi(K.bo_nhan, str(d), 10, 20, nhe=str(nhe))
+            self.assertEqual((ma, kq['ket_luan'], kq['chi_bo_nhan_nhe'], kq['ca_hai']), (1, 'lech', hai, []))
+        finally:
+            shutil.rmtree(d)
+
 
 if __name__ == '__main__':
     unittest.main()
