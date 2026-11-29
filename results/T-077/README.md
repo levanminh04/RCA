@@ -42,7 +42,7 @@ Repo lab `D:/Project/flashticket-rca-lab`. Gốc trên máy (obs, app, tải): `
 
 ## 3. Triển khai (chờ Minh duyệt; ~30 phút; cần Minh có phiên Grafana: đường hầm tới cổng 3000 của obs)
 
-Bản 3 (sửa theo `REVIEW.md` R1–R3 và `REVIEW-2.md` N1–N2): bật bộ mới **song song**, chuyển đích bằng restart Grafana, **xác nhận Grafana gửi tới bộ mới khi bộ cũ vẫn còn chạy**, rồi mới dừng bộ cũ. Không có lúc nào thiếu bộ nhận. Bản 1, 2 xem lịch sử git của file này.
+Bản 4 (bản 3 sửa theo `REVIEW.md` R1–R3, `REVIEW-2.md` N1–N2; bản 4 sửa lỗi quyền file của lần triển khai 1, `trien-khai.md`): bật bộ mới **song song**, chuyển đích bằng restart Grafana, **xác nhận Grafana gửi tới bộ mới khi bộ cũ vẫn còn chạy**, rồi mới dừng bộ cũ. Không có lúc nào thiếu bộ nhận. Bản 1, 2 xem lịch sử git của file này.
 
 Đặt `R=/opt/flashticket-rca`, `A=/srv/flashticket-rca/alerts`, `S=<SHA đầy đủ của commit lab Minh duyệt>`, `G=c1da15f<…đủ 40 ký tự>`. Mọi lệnh git dùng `git -C "$R"`. Ghi giờ UTC và đầu ra từng bước vào `results/T-077/trien-khai.md`.
 
@@ -52,9 +52,9 @@ Bản 3 (sửa theo `REVIEW.md` R1–R3 và `REVIEW-2.md` N1–N2): bật bộ m
    - app: `/srv/flashticket-rca/faults/inject-state/` không có hạn pause còn hiệu lực.
    - Máy nào khác `$G` hoặc cây bẩn, hoặc điều kiện rảnh không đạt → dừng, trình Minh.
 1. **Tải và kiểm đúng SHA khi bộ cũ còn chạy** (obs): `git -C "$R" fetch origin`; `git -C "$R" cat-file -e "$S^{commit}"`; `git -C "$R" merge-base --is-ancestor "$G" "$S"`.
-2. **Giữ cách gọi bộ cũ** (cần khi lui sau checkout): `umask 077; git -C "$R" show "$G":observability/alert-receiver/compose.yaml > $A/compose-truoc-t077.yaml`. Env cũ `$A/receiver.env` **không sửa** tới bước 10.
-3. **Env mới, file riêng:** `IMG=$(sed -n 's/^T073_WEBHOOK_IMAGE=//p' $A/receiver.env); printf 'RCA_WEBHOOK_IMAGE=%s\nBO_NHAN_RA_DIR=%s/bo-nhan\n' "$IMG" "$A" > $A/receiver.env.t077` (giữ digest image cũ).
-4. **Checkout obs:** kiểm lại ngay trước: HEAD `= $G`, `status --porcelain` rỗng; `git -C "$R" checkout --detach "$S"`; `test "$(git -C "$R" rev-parse HEAD)" = "$S"`; `status --porcelain` rỗng. Bộ cũ vẫn chạy (file `bo_nhan.py` nó gắn có ở cả hai revision).
+2. **Giữ cách gọi bộ cũ** (cần khi lui sau checkout): `( umask 077; git -C "$R" show "$G":observability/alert-receiver/compose.yaml > $A/compose-truoc-t077.yaml )` — `umask` chỉ trong subshell, không lan sang checkout (lỗi lần 1). Env cũ `$A/receiver.env` **không sửa** tới bước 10.
+3. **Env mới, file riêng** (trong subshell `( umask 077; … )`): `IMG=$(sed -n 's/^T073_WEBHOOK_IMAGE=//p' $A/receiver.env); printf 'RCA_WEBHOOK_IMAGE=%s\nBO_NHAN_RA_DIR=%s/bo-nhan\n' "$IMG" "$A" > $A/receiver.env.t077` (giữ digest image cũ).
+4. **Checkout obs:** kiểm lại ngay trước: HEAD `= $G`, `status --porcelain` rỗng; `git -C "$R" checkout --detach "$S"`; `test "$(git -C "$R" rev-parse HEAD)" = "$S"`; `status --porcelain` rỗng. **Kiểm quyền:** mọi file trong `git -C "$R" diff --name-only "$G" "$S"` còn tồn tại phải cho mọi người đọc (`stat -c %A` có `r` ở nhóm other), nhất là `observability/grafana/provisioning/alerting/rules.yaml`; có file không đọc được → §4 (a), không restart Grafana. Bộ cũ vẫn chạy (file `bo_nhan.py` nó gắn có ở cả hai revision).
 5. **Bật bộ mới song song:** `docker compose -p rca-canh-bao --env-file $A/receiver.env.t077 -f "$R"/observability/alert-receiver/bo-nhan-nhe.compose.yaml up -d`; chờ `flash-ticket-bo-nhan-nhe` healthy. Hai bộ cùng ghi `$A/bo-nhan/webhook.jsonl`; Grafana vẫn gọi đích cũ.
 6. **Chuyển đích:** ghi giờ T6; `docker restart flash-ticket-obs-grafana`; chờ `/api/health` ok; `docker logs --since <T6> flash-ticket-obs-grafana 2>&1 | grep 'level=error'`: chỉ chấp nhận dòng `provisioning.plugins … no such file` đã có từ trước (`results/T-070/don/sau-buoc-2/README.md`); lỗi khác của `provisioning.alerting` hoặc `ngalert` → §4 (b).
 7. **Xác nhận đích khi hai bộ còn chạy (bắt buộc, Minh làm trên Grafana):**
