@@ -807,3 +807,13 @@ Nguồn: LOG T-076 (29/11); `results/T-076/exp-app/ban-ghim-demo.md`.
 - **"Duyệt, chọn H1"**: hook `pool.hold` giữ pool ghi; ca `POOL-EVENT` trên bản hai pool so với nền của chính bản đó.
 - **"Rebase lên befe155"**: bản demo `401a177` trên `befe155`.
 - **"Duyệt như đề xuất"** (REVIEW-17), **"Giữ như đã quyết"**: diễn tập/demo trực tuyến, nếu `stage` lỗi rồi `stage-lai` thành công và tuyến chạy hết, chấm theo tiêu chí E5 đã khóa (`khai-truoc-e5.json#/tieu_chi/ket_qua_chuc_nang/loi_xu_ly`: bước lỗi là trượt), ghi riêng kết quả phục hồi, không lặp lượt; chỉ lặp khi hạ tầng làm lượt không thực hiện được.
+
+## T-080: notebook trình bày luồng V082 (04/12/2026)
+
+Nguồn: LOG T-080 phiên 1; `tasks/T-080-notebook-v082/SPEC.md` bản 3.
+
+- **"duyệt spec sau đó viết prompt bám theo khung prompt mẫu, gửi cho codex yêu cầu phản biện qua cli"**: notebook bản chính chỉ gồm lõi P7 + V082, chưa có phần đã tắt; Codex phản biện qua CLI.
+- **"Duyệt sửa SPEC"**, **"Duyệt sửa bản 3"**: gói kèm `p3` và wheel drain3; so đầu ra theo trường, không đòi trùng byte; kết luận tách riêng laptop và Kaggle; Kaggle lệch đã báo thì gọi là bản trình bày có giới hạn.
+- **"TÔI MUỐN LÀM PIPE LINE LÀ ĐI TỪ RAW CHỨ KHÔNG PHẢI METHOD INPUT … TÔI CẦN 1 PIPE LINE TRÊN KAGGLE CHUẨN"**, **"DUYỆT BẢN 4"**: notebook đi từ gói ca thô (`raw-traces`, `raw-logs`, `prometheus.json`, inventory, request) qua adapter tới V082; bước xuất gói từ Tempo/Loki/Prometheus chỉ mô tả.
+- **"TỪNG BƯỚC ĐỀU PHẢI CÓ TRỰC QUAN … KỂ CẢ BƯỚC VẼ ĐỒ THỊ, CÓ THỂ KHÔNG GIỐNG TRÊN GRAFANA NHƯNG CẦN THỂ HIỆN ĐƯỢC HÌNH DẠNG CỦA DATA"**: mỗi bước của luồng có hình vẽ từ trung gian thật.
+- **"TÔI KHÔNG CẦN PHẢI LỌC THÔNG TIN NHẠY CẢM … ĐÂY LÀ ĐỒ ÁN, CHẲNG CÓ GÌ CẦN BẢO MẬT CẢ"**: không soát, không che dữ liệu khi đưa lên Kaggle; agent không nêu lại vấn đề này.
